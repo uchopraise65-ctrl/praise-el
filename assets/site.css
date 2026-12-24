@@ -375,3 +375,4 @@ body.dark .join .jt span{color:#d8c8ea}
 .selRow select:disabled{opacity:.55}
 .locSum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:.78rem;font-weight:800;color:var(--ink);margin-bottom:10px;text-align:center}
 body.dark .selRow select,body.dark .selRow input{background:#251a35;border-color:#3b2c4e;color:#fff}
+.addrLine{font-size:.78rem;font-weight:700;color:var(--muted);margin:-4px 0 10px;word-break:break-word}

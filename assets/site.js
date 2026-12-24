@@ -23,7 +23,22 @@ if(!LOC){const d=store.get("pe_del","abraka-del");
   :d.indexOf("warri")===0?{area:"outside",mode:"delivery",state:"Delta",town:"Warri",otown:""}
   :{area:"outside",mode:"delivery",state:"",town:"",otown:""};
  store.set("pe_loc",LOC)}
-function locFee(){if(LOC.area==="abraka")return 0;if(LOC.town==="Warri")return 1500;return null}
+/* DELIVERY FEES — Praise's price list. One line per place: "State>Town": price in naira.
+   Whole state at one price: "State>*": price. Add a line here and the fee shows automatically at checkout.
+   Abraka (pickup and delivery) is always free. */
+const DELIVERY_FEES={
+ "Abraka":0,
+ "Delta>Warri":1500
+};
+function locFee(){
+ if(LOC.area==="abraka")return DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0;
+ if(LOC.area!=="outside")return null;
+ const t=LOC.town==="__other"?(LOC.otown||""):LOC.town;
+ if(!t)return null;
+ if(DELIVERY_FEES[LOC.state+">"+t]!=null)return DELIVERY_FEES[LOC.state+">"+t];
+ if(DELIVERY_FEES[LOC.state+">*"]!=null)return DELIVERY_FEES[LOC.state+">*"];
+ return null;
+}
 function locTown(){return LOC.town==="__other"?(LOC.otown||"your area"):LOC.town}
 function locLabel(){if(LOC.area==="abraka")return LOC.mode==="pickup"?"Pickup \u00b7 Abraka \ud83c\udfeb":"Delivery \u00b7 Abraka \ud83d\ude9a";
  const t=locTown();return "Delivery \u00b7 "+t+(LOC.state?", "+LOC.state:"")+" \ud83d\ude9a"}
@@ -40,7 +55,12 @@ if(has("themeBtn")){
 }
 /* bell + notifications */
 if(has("bellBtn")){
- $("bellBtn").onclick=e=>{e.stopPropagation();$("np").classList.toggle("open")};
+ if(has("np")&&has("bellBub")){
+ const N_TOTAL=document.querySelectorAll("#np .ni").length;
+ const drawBell=()=>{const u=Math.max(0,N_TOTAL-(store.get("pe_notifSeen",0)));$("bellBub").textContent=u>0?u:"";$("bellBub").style.display=u>0?"":"none"};
+ drawBell();
+ if(has("bellBtn"))$("bellBtn").onclick=e=>{e.stopPropagation();const opening=!$("np").classList.contains("open");$("np").classList.toggle("open");if(opening){store.set("pe_notifSeen",N_TOTAL);drawBell()}};
+}
  document.addEventListener("click",e=>{if(!e.target.closest("#np")&&!e.target.closest("#bellBtn"))$("np").classList.remove("open")});
 }
 /* home category tiles -> shop page */
@@ -133,8 +153,10 @@ function renderCart(){
    <div class="selRow"><select id="selState"><option value="">Choose your state</option>${stateOpts}</select></div>
    <div class="selRow"><select id="selTown" ${LOC.state?"":"disabled"}><option value="">${LOC.state?"Choose town / city":"Pick a state first"}</option>${townOpts}<option value="__other" ${LOC.town==="__other"?"selected":""}>Other (I'll type it)</option></select></div>
    ${LOC.town==="__other"?`<div class="selRow"><input id="selOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
+   <div class="selRow"><input id="selAddr" placeholder="Type your full delivery address" value="${LOC.addr||""}"></div>
   `:`
    <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+   ${LOC.mode==="delivery"?`<div class="selRow"><input id="selAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
   `}
   ${extra}
   <div class="totRow"><span>Subtotal</span><span>${money(sub)}</span></div>
@@ -155,6 +177,7 @@ if(has("cartFt")){
   else if(e.target.id==="selTown"){LOC.town=e.target.value;store.set("pe_loc",LOC);renderCart()}
   else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc",LOC)}
  });
+ $("cartFt").addEventListener("input",e=>{if(e.target.id==="selAddr"){LOC.addr=e.target.value;store.set("pe_loc",LOC)}else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc",LOC)}});
 }
 if(has("cartItems")){
  $("cartItems").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const i=+b.dataset.ci,op=b.dataset.op;
@@ -166,19 +189,21 @@ if(has("cartBtn")){$("cartBtn").onclick=()=>{renderCart();openCart()}}
 function openSheet(id){if(has("ovl"))$("ovl").classList.add("open");$(id).classList.add("open")}
 function closeAll(){document.querySelectorAll(".sheet.open,.drawer.open").forEach(x=>x.classList.remove("open"));if(has("np"))$("np").classList.remove("open");if(has("qv"))$("qv").classList.remove("open");if(has("ovl")&&!((has("qv"))&&$("qv").classList.contains("open")))$("ovl").classList.remove("open")}
 if(has("drawerX"))$("drawerX").onclick=closeAll;
-if(has("ovl")){$("ovl").onclick=closeAll;document.querySelectorAll(".sheet .grab").forEach(g=>g.onclick=closeAll)}
+if(has("ovl")){$("ovl").onclick=e=>{if(e.target.closest("#drawer")||e.target.closest(".sheet")||e.target.closest("#qv"))return;closeAll()};document.querySelectorAll(".sheet .grab").forEach(g=>g.onclick=closeAll)}
 /* checkout */
 function openCheckout(){
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee();
- if(LOC.area==="outside"&&(!LOC.state||!LOC.town||(LOC.town==="__other"&&!LOC.otown))){toast("Pick your state and town first \ud83d\ude4f");return}
  const pickup=LOC.area==="abraka"&&LOC.mode==="pickup";
+ if(LOC.area==="outside"&&(!LOC.state||!LOC.town||(LOC.town==="__other"&&!LOC.otown))){toast("Pick your state and town first \ud83d\ude4f");return}
+ if(!pickup&&!(LOC.addr||"").trim()){toast("Type your delivery address first \ud83d\ude4f");return}
  const feeLabel=fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
  const totalLabel=fee==null?"Total (before delivery)":"Total";
  const total=fee==null?sub:sub+fee;
  const feeNote=fee==null?`<div class="payNote">\ud83d\udcac We\u2019ll confirm the delivery fee for ${locTown()} on WhatsApp before payment.</div>`:"";
  $("checkoutBody").innerHTML=`
   <div class="locSum">\ud83d\udccd ${locLabel()}</div>
-  <div class="form"><input id="fName" placeholder="Full name"><input id="fPhone" placeholder="Phone number (the line we call you on)">${pickup?"":'<input id="fAddr" placeholder="Delivery address">'}</div>
+  ${pickup?"":`<div class="addrLine">\ud83c\udfe0 ${LOC.addr}</div>`}
+  <div class="form"><input id="fName" placeholder="Full name"><input id="fPhone" placeholder="Phone number (the line we call you on)"></div>
   <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
   <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
   <div class="totRow big"><span>${totalLabel}</span><span>${money(total)}</span></div>
@@ -189,10 +214,10 @@ function openCheckout(){
  $("checkoutBody").addEventListener("click",function h(e){
   if(e.target.id!=="placeBtn")return;
   const name=$("fName").value.trim(),phone=$("fPhone").value.trim();
-  const addr=pickup?"":(($("fAddr")&&$("fAddr").value.trim())||"");
+  const addr=pickup?"":LOC.addr;
   if(!name||!phone||(addr===""&&!pickup)){toast(pickup?"Fill your name and phone first \ud83d\ude4f":"Fill your name, phone and address first \ud83d\ude4f");return}
   const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
-  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()});
+  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()+(addr&&!pickup?" · "+addr:"")});
   save();cart=[];save();renderCart();
   const ship=pickup?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
    :LOC.area==="abraka"?"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way."
