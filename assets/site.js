@@ -17,27 +17,42 @@ let cart=store.get("pe_cart",[]),wish=new Set(store.get("pe_wish",[])),orders=st
 let curCat="All",curQ="",qQty=1,qvId=null,qvSize=null;
 /* location (checkout) */
 const NG_STATES={"Abia":["Umuahia","Aba","Ohafia","Bende","Isuikwuato","Arochukwu"],"Adamawa":["Yola","Mubi","Jimeta","Numan","Ganye"],"Akwa Ibom":["Uyo","Eket","Ikot Ekpene","Oron","Abak"],"Anambra":["Awka","Onitsha","Nnewi","Ekwulobia","Ihiala"],"Bauchi":["Bauchi","Azare","Misau","Jama'are","Ningi"],"Bayelsa":["Yenagoa","Amassoma","Ogbia","Nembe","Ekeremor"],"Benue":["Makurdi","Otukpo","Gboko","Katsina-Ala","Vandeikya"],"Borno":["Maiduguri","Biu","Bama","Gwoza","Chibok"],"Cross River":["Calabar","Ugep","Ogoja","Ikom","Obudu"],"Delta":["Warri","Asaba","Sapele","Ughelli","Ozoro","Agbor","Kwale","Oleh","Burutu"],"Ebonyi":["Abakaliki","Afikpo","Onueke","Ezzamgbo","Ishieke"],"Edo":["Benin City","Auchi","Ekpoma","Uromi","Irrua","Uzebba"],"Ekiti":["Ado Ekiti","Ikere Ekiti","Ikole","Oye Ekiti","Emure"],"Enugu":["Enugu","Nsukka","Agbani","Awgu","Udi"],"FCT (Abuja)":["Abuja","Kubwa","Gwagwalada","Nyanya","Karu","Bwari","Lugbe","Zuba"],"Gombe":["Gombe","Kaltungo","Billiri","Dukku","Bajoga"],"Imo":["Owerri","Orlu","Okigwe","Nkwerre","Mbaise"],"Jigawa":["Dutse","Hadejia","Kazaure","Gumel","Ringim"],"Kaduna":["Kaduna","Zaria","Kafanchan","Kagoro","Makarfi"],"Kano":["Kano","Wudil","Gwarzo","Rano","Kumbotso"],"Katsina":["Katsina","Daura","Funtua","Malumfashi","Zango"],"Kebbi":["Birnin Kebbi","Argungu","Yauri","Zuru","Jega"],"Kogi":["Lokoja","Okene","Kabba","Idah","Ankpa"],"Kwara":["Ilorin","Offa","Omu-Aran","Patigi","Jebba"],"Lagos":["Ikeja","Lekki","Victoria Island","Ikoyi","Yaba","Surulere","Ikorodu","Badagry","Epe","Ajah","Agege","Alimosho","Apapa","Festac","Gbagada","Magodo","Mushin","Ojo","Oshodi","Shomolu"],"Nasarawa":["Lafia","Keffi","Nasarawa","Akwanga","Karu"],"Niger":["Minna","Bida","Suleja","Kontagora","Lapai"],"Ogun":["Abeokuta","Ijebu Ode","Sagamu","Ota","Ilaro","Ijebu Igbo"],"Ondo":["Akure","Ondo City","Owo","Okitipupa","Ikare"],"Osun":["Osogbo","Ile-Ife","Ilesa","Iwo","Ikirun"],"Oyo":["Ibadan","Ogbomosho","Oyo","Iseyin","Saki"],"Plateau":["Jos","Bukuru","Barkin Ladi","Pankshin","Langtang"],"Rivers":["Port Harcourt","Bonny","Buguma","Okrika","Eleme","Omoku"],"Sokoto":["Sokoto","Tambuwal","Wamakko","Illela","Gwadabawa"],"Taraba":["Jalingo","Wukari","Takum","Serti","Bali"],"Yobe":["Damaturu","Potiskum","Gashua","Nguru","Geidam"],"Zamfara":["Gusau","Kaura Namoda","Talata Mafara","Anka","Maru"]};
-let LOC=store.get("pe_loc",null);
-if(!LOC){const d=store.get("pe_del","abraka-del");
- LOC=d.indexOf("abraka")===0?{area:"abraka",mode:d.slice(-6)==="pickup"?"pickup":"delivery",state:"",town:"",otown:""}
-  :d.indexOf("warri")===0?{area:"outside",mode:"delivery",state:"Delta",town:"Warri",otown:""}
-  :{area:"outside",mode:"delivery",state:"",town:"",otown:""};
- store.set("pe_loc",LOC)}
+let LOC=store.get("pe_loc2",null);
+if(!LOC){LOC={area:"",mode:"",state:"",town:"",otown:"",addr:""};store.set("pe_loc2",LOC)}
 /* DELIVERY FEES — Praise's price list. One line per place: "State>Town": price in naira.
    Whole state at one price: "State>*": price. Add a line here and the fee shows automatically at checkout.
    Abraka (pickup and delivery) is always free. */
 const DELIVERY_FEES={
  "Abraka":0,
- "Delta>Warri":1500
+ "Delta>Warri":1500,
+ /* TEST fees below \u2014 replace these five with the real prices when ready */
+ "Delta>Asaba":1000,
+ "Lagos>Ikeja":2500,
+ "Lagos>Lekki":3000,
+ "Edo>Benin City":2000,
+ "Ogun>*":2000
 };
 function locFee(){
- if(LOC.area==="abraka")return DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0;
- if(LOC.area!=="outside")return null;
+ const a=(LOC.addr||"").trim();
+ if(LOC.area==="abraka"){
+  if(LOC.mode==="pickup")return DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0;
+  return a?(DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0):null;
+ }
+ if(LOC.area!=="outside"||!a)return null;
  const t=LOC.town==="__other"?(LOC.otown||""):LOC.town;
  if(!t)return null;
  if(DELIVERY_FEES[LOC.state+">"+t]!=null)return DELIVERY_FEES[LOC.state+">"+t];
  if(DELIVERY_FEES[LOC.state+">*"]!=null)return DELIVERY_FEES[LOC.state+">*"];
  return null;
+}
+/* what the fee row says while the location is still being filled in */
+function feeHint(){
+ if(!LOC.area)return "";
+ if(LOC.area==="abraka")return LOC.mode==="delivery"&&!(LOC.addr||"").trim()?"Type your address \u261d\ufe0f":"";
+ if(!LOC.state)return "Pick a state \u261d\ufe0f";
+ if(!LOC.town||(LOC.town==="__other"&&!(LOC.otown||"").trim()))return "Pick your town \u261d\ufe0f";
+ if(!(LOC.addr||"").trim())return "Type your address \u261d\ufe0f";
+ return "";
 }
 function locTown(){return LOC.town==="__other"?(LOC.otown||"your area"):LOC.town}
 function locLabel(){if(LOC.area==="abraka")return LOC.mode==="pickup"?"Pickup \u00b7 Abraka \ud83c\udfeb":"Delivery \u00b7 Abraka \ud83d\ude9a";
@@ -135,7 +150,8 @@ function renderCart(){
   <button class="mini ghost" data-ci="${i}" data-op="x" style="margin-left:auto">Remove</button></div></div></div>`).join("");
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
  const fee=locFee();
- const feeLabel=fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const hint=feeHint();
+ const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
  const totalLabel=fee==null?"Total (before delivery)":"Total";
  const total=fee==null?sub:sub+fee;
  const stateOpts=Object.keys(NG_STATES).map(s=>`<option value="${s}" ${LOC.state===s?"selected":""}>${s}</option>`).join("");
@@ -145,7 +161,7 @@ function renderCart(){
  if(LOC.area==="outside"){extra=`<div class="payNote">\ud83d\ude9a Outside Abraka is delivery only \u2014 we bring it to your address.</div>`}
  $("cartFt").innerHTML=`
   <div class="zoneRow">
-   <button class="zchip ${LOC.area!=="outside"?"on":""}" data-area="abraka">\ud83c\udfe0 Abraka</button>
+   <button class="zchip ${LOC.area==="abraka"?"on":""}" data-area="abraka">\ud83c\udfe0 Abraka</button>
    <button class="zchip ${LOC.area==="outside"?"on":""}" data-area="outside">\ud83c\udf0d Outside Abraka</button>
    <button class="zchip" data-area="global">\ud83c\udf10 Global</button>
   </div>
@@ -154,10 +170,10 @@ function renderCart(){
    <div class="selRow"><select id="selTown" ${LOC.state?"":"disabled"}><option value="">${LOC.state?"Choose town / city":"Pick a state first"}</option>${townOpts}<option value="__other" ${LOC.town==="__other"?"selected":""}>Other (I'll type it)</option></select></div>
    ${LOC.town==="__other"?`<div class="selRow"><input id="selOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
    <div class="selRow"><input id="selAddr" placeholder="Type your full delivery address" value="${LOC.addr||""}"></div>
-  `:`
+  `:LOC.area==="abraka"?`
    <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
    ${LOC.mode==="delivery"?`<div class="selRow"><input id="selAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
-  `}
+  `:`<div class="payNote">\u261d\ufe0f Tap where you are to continue \ud83d\udc9c</div>`}
   ${extra}
   <div class="totRow"><span>Subtotal</span><span>${money(sub)}</span></div>
   <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
@@ -167,17 +183,17 @@ function renderCart(){
 if(has("cartFt")){
  $("cartFt").addEventListener("click",e=>{
   const a=e.target.closest("[data-area]");
-  if(a){const v=a.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;store.set("pe_loc",LOC);renderCart();return}
+  if(a){const v=a.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;store.set("pe_loc2",LOC);renderCart();return}
   const m=e.target.closest("[data-mode]");
-  if(m){LOC.mode=m.dataset.mode;store.set("pe_loc",LOC);renderCart();return}
+  if(m){LOC.mode=m.dataset.mode;store.set("pe_loc2",LOC);renderCart();return}
   if(e.target.id==="checkoutBtn")openCheckout();
  });
  $("cartFt").addEventListener("change",e=>{
-  if(e.target.id==="selState"){LOC.state=e.target.value;LOC.town="";LOC.otown="";store.set("pe_loc",LOC);renderCart()}
-  else if(e.target.id==="selTown"){LOC.town=e.target.value;store.set("pe_loc",LOC);renderCart()}
-  else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc",LOC)}
+  if(e.target.id==="selState"){LOC.state=e.target.value;LOC.town="";LOC.otown="";store.set("pe_loc2",LOC);renderCart()}
+  else if(e.target.id==="selTown"){LOC.town=e.target.value;store.set("pe_loc2",LOC);renderCart()}
+  else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC)}
  });
- $("cartFt").addEventListener("input",e=>{if(e.target.id==="selAddr"){LOC.addr=e.target.value;store.set("pe_loc",LOC)}else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc",LOC)}});
+ $("cartFt").addEventListener("input",e=>{if(e.target.id==="selAddr"){LOC.addr=e.target.value;store.set("pe_loc2",LOC)}else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC)}});
 }
 if(has("cartItems")){
  $("cartItems").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const i=+b.dataset.ci,op=b.dataset.op;
@@ -197,6 +213,7 @@ if(has("qv"))$("qv").addEventListener("click",e=>e.stopPropagation());
 /* checkout */
 function openCheckout(){
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee();
+ if(!LOC.area){toast("Tap where you are first \ud83d\ude4f");return}
  const pickup=LOC.area==="abraka"&&LOC.mode==="pickup";
  if(LOC.area==="outside"&&(!LOC.state||!LOC.town||(LOC.town==="__other"&&!LOC.otown))){toast("Pick your state and town first \ud83d\ude4f");return}
  if(!pickup&&!(LOC.addr||"").trim()){toast("Type your delivery address first \ud83d\ude4f");return}
