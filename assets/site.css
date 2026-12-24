@@ -262,6 +262,8 @@ body.dark .slide h2{color:#ffffff}
 body.dark .slide .sub{color:#e6dbf6}
 body.dark .pill{background:rgba(26,17,36,.8);color:#ecd9fa;border-color:#3b2c4e}
 body.dark .perks,body.dark .card,body.dark .fcard,body.dark .rev{background:var(--card)}
+body.dark .perk b{color:#ece0fb}
+body.dark .perk .ic{color:#c9a8ee}
 body.dark .rev{color:#e6dbf6}
 body.dark .heartBtn{background:rgba(37,26,59,.92);color:#ecd9fa}
 body.dark .size{background:var(--card);color:var(--ink)}
