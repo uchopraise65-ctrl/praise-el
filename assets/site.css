@@ -367,3 +367,6 @@ body.dark .searchRow input::placeholder{color:#c3b2d8}
 body.dark .pickCard b,body.dark .pickCard a{color:#d8b8f0}
 body.dark .pickCard i{color:#c3aee0}
 body.dark #camBtn svg{stroke:#c3b2d8}
+body.dark .join{background:linear-gradient(120deg,#2d2143,#251a35);border-color:#3b2c4e;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+body.dark .join .jt b{color:#ffffff}
+body.dark .join .jt span{color:#d8c8ea}
