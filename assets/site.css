@@ -370,3 +370,8 @@ body.dark #camBtn svg{stroke:#c3b2d8}
 body.dark .join{background:linear-gradient(120deg,#2d2143,#251a35);border-color:#3b2c4e;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 body.dark .join .jt b{color:#ffffff}
 body.dark .join .jt span{color:#d8c8ea}
+.selRow{display:flex;gap:8px;margin:10px 0 2px}
+.selRow select,.selRow input{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:.84rem;outline:none;appearance:none;-webkit-appearance:none}
+.selRow select:disabled{opacity:.55}
+.locSum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:.78rem;font-weight:800;color:var(--ink);margin-bottom:10px;text-align:center}
+body.dark .selRow select,body.dark .selRow input{background:#251a35;border-color:#3b2c4e;color:#fff}

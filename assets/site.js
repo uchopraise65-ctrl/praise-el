@@ -15,11 +15,18 @@ const CATS=[["Dresses","assets/dress.jpg"],["Heels","assets/heels.jpg"],["Bags",
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart=store.get("pe_cart",[]),wish=new Set(store.get("pe_wish",[])),orders=store.get("pe_orders",[]);
 let curCat="All",curQ="",qQty=1,qvId=null,qvSize=null;
-let DEL=store.get("pe_del","abraka-del");
-if(DEL==="abraka")DEL="abraka-del";else if(DEL==="pickup")DEL="abraka-pickup";store.set("pe_del",DEL);
-function delZone(){return DEL.indexOf("abraka")===0?"abraka":DEL.indexOf("warri")===0?"warri":"other"}
-function delMode(){return DEL.slice(-6)==="pickup"?"pickup":"delivery"}
-function delFee(){return DEL==="warri-del"?1500:0}
+/* location (checkout) */
+const NG_STATES={"Abia":["Umuahia","Aba","Ohafia","Bende","Isuikwuato","Arochukwu"],"Adamawa":["Yola","Mubi","Jimeta","Numan","Ganye"],"Akwa Ibom":["Uyo","Eket","Ikot Ekpene","Oron","Abak"],"Anambra":["Awka","Onitsha","Nnewi","Ekwulobia","Ihiala"],"Bauchi":["Bauchi","Azare","Misau","Jama'are","Ningi"],"Bayelsa":["Yenagoa","Amassoma","Ogbia","Nembe","Ekeremor"],"Benue":["Makurdi","Otukpo","Gboko","Katsina-Ala","Vandeikya"],"Borno":["Maiduguri","Biu","Bama","Gwoza","Chibok"],"Cross River":["Calabar","Ugep","Ogoja","Ikom","Obudu"],"Delta":["Warri","Asaba","Sapele","Ughelli","Ozoro","Agbor","Kwale","Oleh","Burutu"],"Ebonyi":["Abakaliki","Afikpo","Onueke","Ezzamgbo","Ishieke"],"Edo":["Benin City","Auchi","Ekpoma","Uromi","Irrua","Uzebba"],"Ekiti":["Ado Ekiti","Ikere Ekiti","Ikole","Oye Ekiti","Emure"],"Enugu":["Enugu","Nsukka","Agbani","Awgu","Udi"],"FCT (Abuja)":["Abuja","Kubwa","Gwagwalada","Nyanya","Karu","Bwari","Lugbe","Zuba"],"Gombe":["Gombe","Kaltungo","Billiri","Dukku","Bajoga"],"Imo":["Owerri","Orlu","Okigwe","Nkwerre","Mbaise"],"Jigawa":["Dutse","Hadejia","Kazaure","Gumel","Ringim"],"Kaduna":["Kaduna","Zaria","Kafanchan","Kagoro","Makarfi"],"Kano":["Kano","Wudil","Gwarzo","Rano","Kumbotso"],"Katsina":["Katsina","Daura","Funtua","Malumfashi","Zango"],"Kebbi":["Birnin Kebbi","Argungu","Yauri","Zuru","Jega"],"Kogi":["Lokoja","Okene","Kabba","Idah","Ankpa"],"Kwara":["Ilorin","Offa","Omu-Aran","Patigi","Jebba"],"Lagos":["Ikeja","Lekki","Victoria Island","Ikoyi","Yaba","Surulere","Ikorodu","Badagry","Epe","Ajah","Agege","Alimosho","Apapa","Festac","Gbagada","Magodo","Mushin","Ojo","Oshodi","Shomolu"],"Nasarawa":["Lafia","Keffi","Nasarawa","Akwanga","Karu"],"Niger":["Minna","Bida","Suleja","Kontagora","Lapai"],"Ogun":["Abeokuta","Ijebu Ode","Sagamu","Ota","Ilaro","Ijebu Igbo"],"Ondo":["Akure","Ondo City","Owo","Okitipupa","Ikare"],"Osun":["Osogbo","Ile-Ife","Ilesa","Iwo","Ikirun"],"Oyo":["Ibadan","Ogbomosho","Oyo","Iseyin","Saki"],"Plateau":["Jos","Bukuru","Barkin Ladi","Pankshin","Langtang"],"Rivers":["Port Harcourt","Bonny","Buguma","Okrika","Eleme","Omoku"],"Sokoto":["Sokoto","Tambuwal","Wamakko","Illela","Gwadabawa"],"Taraba":["Jalingo","Wukari","Takum","Serti","Bali"],"Yobe":["Damaturu","Potiskum","Gashua","Nguru","Geidam"],"Zamfara":["Gusau","Kaura Namoda","Talata Mafara","Anka","Maru"]};
+let LOC=store.get("pe_loc",null);
+if(!LOC){const d=store.get("pe_del","abraka-del");
+ LOC=d.indexOf("abraka")===0?{area:"abraka",mode:d.slice(-6)==="pickup"?"pickup":"delivery",state:"",town:"",otown:""}
+  :d.indexOf("warri")===0?{area:"outside",mode:"delivery",state:"Delta",town:"Warri",otown:""}
+  :{area:"outside",mode:"delivery",state:"",town:"",otown:""};
+ store.set("pe_loc",LOC)}
+function locFee(){if(LOC.area==="abraka")return 0;if(LOC.town==="Warri")return 1500;return null}
+function locTown(){return LOC.town==="__other"?(LOC.otown||"your area"):LOC.town}
+function locLabel(){if(LOC.area==="abraka")return LOC.mode==="pickup"?"Pickup \u00b7 Abraka \ud83c\udfeb":"Delivery \u00b7 Abraka \ud83d\ude9a";
+ const t=locTown();return "Delivery \u00b7 "+t+(LOC.state?", "+LOC.state:"")+" \ud83d\ude9a"}
 function save(){store.set("pe_cart",cart);store.set("pe_wish",[...wish]);store.set("pe_orders",orders)}
 function toast(m){if(!has("toast"))return;const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
 function bump(el){if(!el)return;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
@@ -107,25 +114,46 @@ function renderCart(){
   <div style="display:flex;gap:8px;align-items:center;margin-top:5px"><button class="mini ghost" data-ci="${i}" data-op="-">\u2212</button><b style="font-size:.8rem">${c.qty}</b><button class="mini ghost" data-ci="${i}" data-op="+">+</button>
   <button class="mini ghost" data-ci="${i}" data-op="x" style="margin-left:auto">Remove</button></div></div></div>`).join("");
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
- const fee=delFee(),z=delZone(),m=delMode();
- const feeLabel=(z==="other"&&m==="delivery")?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
- const totalLabel=(z==="other"&&m==="delivery")?"Total (before delivery)":"Total";
+ const fee=locFee();
+ const feeLabel=fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const totalLabel=fee==null?"Total (before delivery)":"Total";
+ const total=fee==null?sub:sub+fee;
+ const stateOpts=Object.keys(NG_STATES).map(s=>`<option value="${s}" ${LOC.state===s?"selected":""}>${s}</option>`).join("");
+ const townOpts=LOC.state&&NG_STATES[LOC.state]?NG_STATES[LOC.state].map(t=>`<option value="${t}" ${LOC.town===t?"selected":""}>${t}</option>`).join(""):"";
  let extra="";
- if(m==="pickup"){extra=`<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 Abraka, Delta State<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.${z!=="abraka"?"<br><i>Sending someone to collect for you? Lovely \ud83d\udc9c just have them call when they arrive.</i>":""}</div>`}
+ if(LOC.area==="abraka"&&LOC.mode==="pickup"){extra=`<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 Abraka, Delta State<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.</div>`}
+ if(LOC.area==="outside"){extra=`<div class="payNote">\ud83d\ude9a Outside Abraka is delivery only \u2014 we bring it to your address.</div>`}
  $("cartFt").innerHTML=`
-  <div class="zoneRow">${[["abraka","Abraka"],["warri","Warri"],["other","Other city"]].map(t=>`<button class="zchip ${z===t[0]?"on":""}" data-zone="${t[0]}">${t[1]}</button>`).join("")}</div>
-  <div class="modeRow"><button class="mchip ${m==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup${z!=="abraka"?"<small>if someone can collect for you</small>":""}</button><button class="mchip ${m==="delivery"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+  <div class="zoneRow">
+   <button class="zchip ${LOC.area!=="outside"?"on":""}" data-area="abraka">\ud83c\udfe0 Abraka</button>
+   <button class="zchip ${LOC.area==="outside"?"on":""}" data-area="outside">\ud83c\udf0d Outside Abraka</button>
+   <button class="zchip" data-area="global">\ud83c\udf10 Global</button>
+  </div>
+  ${LOC.area==="outside"?`
+   <div class="selRow"><select id="selState"><option value="">Choose your state</option>${stateOpts}</select></div>
+   <div class="selRow"><select id="selTown" ${LOC.state?"":"disabled"}><option value="">${LOC.state?"Choose town / city":"Pick a state first"}</option>${townOpts}<option value="__other" ${LOC.town==="__other"?"selected":""}>Other (I'll type it)</option></select></div>
+   ${LOC.town==="__other"?`<div class="selRow"><input id="selOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
+  `:`
+   <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+  `}
   ${extra}
   <div class="totRow"><span>Subtotal</span><span>${money(sub)}</span></div>
   <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
-  <div class="totRow big"><span>${totalLabel}</span><span>${money(sub+fee)}</span></div>
-  <button class="payBtn" id="checkoutBtn">Checkout \u00b7 ${money(sub+fee)}</button>`;
+  <div class="totRow big"><span>${totalLabel}</span><span>${money(total)}</span></div>
+  <button class="payBtn" id="checkoutBtn">${fee==null?"Checkout \u00b7 "+money(sub)+" + delivery":"Checkout \u00b7 "+money(total)}</button>`;
 }
 if(has("cartFt")){
  $("cartFt").addEventListener("click",e=>{
-  const zc=e.target.closest("[data-zone]");if(zc){DEL=zc.dataset.zone+"-"+delMode();store.set("pe_del",DEL);renderCart();return}
-  const mc=e.target.closest("[data-mode]");if(mc){DEL=delZone()+"-"+mc.dataset.mode;store.set("pe_del",DEL);renderCart();return}
+  const a=e.target.closest("[data-area]");
+  if(a){const v=a.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;store.set("pe_loc",LOC);renderCart();return}
+  const m=e.target.closest("[data-mode]");
+  if(m){LOC.mode=m.dataset.mode;store.set("pe_loc",LOC);renderCart();return}
   if(e.target.id==="checkoutBtn")openCheckout();
+ });
+ $("cartFt").addEventListener("change",e=>{
+  if(e.target.id==="selState"){LOC.state=e.target.value;LOC.town="";LOC.otown="";store.set("pe_loc",LOC);renderCart()}
+  else if(e.target.id==="selTown"){LOC.town=e.target.value;store.set("pe_loc",LOC);renderCart()}
+  else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc",LOC)}
  });
 }
 if(has("cartItems")){
@@ -141,36 +169,35 @@ if(has("drawerX"))$("drawerX").onclick=closeAll;
 if(has("ovl")){$("ovl").onclick=closeAll;document.querySelectorAll(".sheet .grab").forEach(g=>g.onclick=closeAll)}
 /* checkout */
 function openCheckout(){
- const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=delFee();
- const m=delMode(),z=delZone();
- const delLabel=m==="pickup"?("Pickup in Abraka"+(z!=="abraka"?" (someone collecting for you)":"")+" \u2014 FREE \ud83c\udfeb")
-  :z==="warri"?"Delivery (Warri) \u2014 \u20a61,500 \ud83d\ude9a"
-  :z==="other"?"Delivery (your city) \u2014 fee confirmed on chat \ud83d\udcac"
-  :"Delivery (Abraka) \u2014 FREE \ud83d\ude9a";
- const feeLabel=(z==="other"&&m==="delivery")?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
- const totalLabel=(z==="other"&&m==="delivery")?"Total (before delivery)":"Total";
+ const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee();
+ if(LOC.area==="outside"&&(!LOC.state||!LOC.town||(LOC.town==="__other"&&!LOC.otown))){toast("Pick your state and town first \ud83d\ude4f");return}
+ const pickup=LOC.area==="abraka"&&LOC.mode==="pickup";
+ const feeLabel=fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const totalLabel=fee==null?"Total (before delivery)":"Total";
+ const total=fee==null?sub:sub+fee;
+ const feeNote=fee==null?`<div class="payNote">\ud83d\udcac We\u2019ll confirm the delivery fee for ${locTown()} on WhatsApp before payment.</div>`:"";
  $("checkoutBody").innerHTML=`
-  <div class="form"><input id="fName" placeholder="Full name"><input id="fPhone" placeholder="Phone number (the line we call you on)">${m==="delivery"?'<input id="fAddr" placeholder="Delivery address">':""}</div>
+  <div class="locSum">\ud83d\udccd ${locLabel()}</div>
+  <div class="form"><input id="fName" placeholder="Full name"><input id="fPhone" placeholder="Phone number (the line we call you on)">${pickup?"":'<input id="fAddr" placeholder="Delivery address">'}</div>
   <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
   <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
-  <div class="totRow big"><span>${totalLabel}</span><span>${money(sub+fee)}</span></div>
-  ${z==="other"&&m==="delivery"?'<div class="payNote">\ud83d\udcac We\u2019ll confirm the delivery fee for your city on WhatsApp before payment.</div>':""}
+  <div class="totRow big"><span>${totalLabel}</span><span>${money(total)}</span></div>
+  ${feeNote}
   <div class="payNote">\ud83d\udcb3 Card payments (Paystack) go live at launch. For now, we confirm every order with you personally before payment \ud83d\udc9c</div>
   <button class="payBtn" id="placeBtn">Place order</button>`;
  $("drawer").classList.remove("open");openSheet("sheetCheckout");
  $("checkoutBody").addEventListener("click",function h(e){
   if(e.target.id!=="placeBtn")return;
   const name=$("fName").value.trim(),phone=$("fPhone").value.trim();
-  const addr=m==="delivery"?($("fAddr")?$("fAddr").value.trim():""):"";
-  if(!name||!phone||(m==="delivery"&&!addr)){toast(m==="pickup"?"Fill your name and phone first \ud83d\ude4f":"Fill your name, phone and address first \ud83d\ude4f");return}
+  const addr=pickup?"":(($("fAddr")&&$("fAddr").value.trim())||"");
+  if(!name||!phone||(addr===""&&!pickup)){toast(pickup?"Fill your name and phone first \ud83d\ude4f":"Fill your name, phone and address first \ud83d\ude4f");return}
   const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
-  const total=sub+fee;
-  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name});
+  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()});
   save();cart=[];save();renderCart();
-  const ship=m==="pickup"?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
-   :z==="warri"?"<b>Warri delivery</b><br>Expect your goodies within <b>2-3 working days</b>. We will message you the moment it is on its way."
-   :z==="other"?"<b>Delivery to you</b><br>We will confirm your delivery day and fee on WhatsApp \ud83d\udcac"
-   :"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way.";
+  const ship=pickup?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
+   :LOC.area==="abraka"?"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way."
+   :LOC.town==="Warri"?"<b>Warri delivery</b><br>Expect your goodies within <b>2-3 working days</b>. We will message you the moment it is on its way."
+   :`<b>Delivery to ${locTown()}${LOC.state?", "+LOC.state:""}</b><br>We will confirm your delivery day and fee on WhatsApp \ud83d\udcac`;
   $("checkoutBody").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p></div>`;
  });
 }
