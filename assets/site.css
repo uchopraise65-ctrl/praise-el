@@ -346,3 +346,24 @@ body.dark .chip.on,body.dark .zchip.on,body.dark .mchip.on{background:#3a2a52;bo
 body.dark .pickCard{background:#2d2143;border-color:#8f5cc4;color:#efe4fb}
 body.dark .lcard .tx b{color:#f3e6fb}
 body.dark .pageSearch .searchRow{background:#2d2143}
+
+/* dark mode: every wording that was dark-on-dark is now light */
+body.dark .hbtn{color:#ecd9fa}
+body.dark .secHead h3{color:#ffffff}
+body.dark .seeAll{color:#f3e8fd}
+body.dark footer .flogo{color:#ffffff}
+body.dark footer a{color:#d8b8f0}
+body.dark .bnav button,body.dark .bnav a{color:#a99cc0}
+body.dark .bnav button.on,body.dark .bnav a.on{color:#d8b8f0}
+body.dark .sheet h4,body.dark .qv h3,body.dark .done h4,body.dark .totRow.big{color:#ffffff}
+body.dark .qv .pp{color:#d8b8f0}
+body.dark .qv .cat{color:#c9a8ee}
+body.dark .qty button{color:#d8b8f0}
+body.dark .tryon b{color:#d8b8f0}
+body.dark .np .ni{color:#d8c8ea}
+body.dark .marq .in{color:#ecd9fa}
+body.dark .faqWrap details[open] summary{color:#d8b8f0}
+body.dark .searchRow input::placeholder{color:#c3b2d8}
+body.dark .pickCard b,body.dark .pickCard a{color:#d8b8f0}
+body.dark .pickCard i{color:#c3aee0}
+body.dark #camBtn svg{stroke:#c3b2d8}
