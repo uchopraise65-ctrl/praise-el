@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const has=id=>!!document.getElementById(id);
 const money=n=>"\u20a6"+n.toLocaleString("en-NG");
-const WA_LINK="https://wa.me/message/KJRTHI57F2CBN1";
+const WA_LINK="https://wa.me/2349060573248?text=Hi%20Praise_El%2C%20";
 const P=[
  {id:1,name:"Lilac Bloom Wrap Dress",cat:"Dresses",price:12500,old:16000,img:"assets/dress.jpg",badge:"Hot \ud83d\udd25",rate:4.8,rev:324,desc:"Soft lilac wrap that catches light and compliments. True to size, forgiving at the waist, made for church-to-brunch days."},
  {id:2,name:"Plum Satin Gown",cat:"Dresses",price:27500,old:34000,img:"assets/purple.jpg",badge:"",rate:4.9,rev:278,desc:"Deep plum satin with a drape that moves like grace. The one you wear when the invitation says 'look expensive'."},
