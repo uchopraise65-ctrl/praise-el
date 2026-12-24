@@ -190,6 +190,10 @@ function openSheet(id){if(has("ovl"))$("ovl").classList.add("open");$(id).classL
 function closeAll(){document.querySelectorAll(".sheet.open,.drawer.open").forEach(x=>x.classList.remove("open"));if(has("np"))$("np").classList.remove("open");if(has("qv"))$("qv").classList.remove("open");if(has("ovl")&&!((has("qv"))&&$("qv").classList.contains("open")))$("ovl").classList.remove("open")}
 if(has("drawerX"))$("drawerX").onclick=closeAll;
 if(has("ovl")){$("ovl").onclick=e=>{if(e.target.closest("#drawer")||e.target.closest(".sheet")||e.target.closest("#qv"))return;closeAll()};document.querySelectorAll(".sheet .grab").forEach(g=>g.onclick=closeAll)}
+/* keep panels open: clicks inside the drawer, a sheet or the quick view must never close them */
+if(has("drawer"))$("drawer").addEventListener("click",e=>e.stopPropagation());
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>e.stopPropagation()));
+if(has("qv"))$("qv").addEventListener("click",e=>e.stopPropagation());
 /* checkout */
 function openCheckout(){
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee();
