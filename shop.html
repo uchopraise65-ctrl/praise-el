@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop — PRAISE_EL</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css"></head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="hrow">
+   <div class="logoBadge"><img src="assets/mark-light.png" alt="Praise_El mark"></div>
+   <div class="wm"><span class="crown">♛ ♛ ♛ ♛ ♛</span><span class="name">Praise_El</span><span class="tag">Luxury Within Reach. ♡</span></div>
+   <div class="hbtns">
+    <button class="hbtn" id="bellBtn" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="bub" id="bellBub">3</span></button>
+    <button class="hbtn" id="themeBtn" aria-label="Dark mode"><span id="themeIc">🌙</span></button>
+    <button class="hbtn" id="cartBtn" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.7a2 2 0 002-1.6L22 7H6"/></svg><span class="bub" id="cartBub">0</span></button>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="shop">
+  <div class="secHead"><h3>Shop <span class="dec">♡</span></h3><span class="revNote">Every piece, one place 💜</span></div>
+  <div class="pageSearch">
+   <div class="searchRow">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a894b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="searchInput" placeholder="Search dresses, heels, bags...">
+    <button id="camBtn" aria-label="Visual search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8f7fa3" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+   </div>
+  </div>
+  <div class="chipRow" id="chipRow"></div>
+  <div class="grid" id="grid"></div>
+ </section>
+</main>
+<footer>
+ <div class="flogo">Praise_El ♡</div>
+ <p>Luxury Within Reach — delivered to your door 🚚💜</p>
+ <p class="socialRow"><a href="https://instagram.com/shoppraise_el" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@shoppraise_el" target="_blank" rel="noopener">TikTok</a> · <a href="https://chat.whatsapp.com/CdTrf2cg4HRHM43L8lnzLZ?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener">WhatsApp Community</a> · <a href="https://wa.me/message/KJRTHI57F2CBN1" target="_blank" rel="noopener">WhatsApp us</a></p>
+ <p class="note">Preview build — payments go live at launch 🚀</p>
+</footer>
+<nav class="bnav" id="bnav">
+ <a href="index.html" class=""><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-4.5v-6h-4v6H5.5v-9H3z"/></svg>Home</a>
+ <a href="shop.html" class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></svg>Shop</a>
+ <a href="wishlist.html" class=""><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21C7 16.5 3 13.3 3 9.2 3 6.3 5.2 4 8 4c1.6 0 3.1.8 4 2 1-1.2 2.4-2 4-2 2.8 0 5 2.3 5 5.2 0 4.1-4 7.3-9 11.8z"/></svg>Wishlist<span class="bub" id="wishBub">0</span></a>
+ <a href="orders.html" class=""><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13h-15z"/><path d="M9 7a3 3 0 016 0"/></svg>Orders</a>
+ <a href="contact.html" class=""><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.7 8.7 0 01-3.6-.7L3 21l1.8-4.5A8.4 8.4 0 1121 11.5z"/></svg>Contact</a>
+</nav>
+<div class="np" id="np">
+ <div class="ni"><span class="d"></span><span><b>Friday Drop</b> — new pieces land Friday 8pm WAT. Set your alarm 💜</span></div>
+ <div class="ni"><span class="d"></span><span><b>Free delivery</b> on every Abraka order. Warri is ₦1,500.</span></div>
+ <div class="ni"><span class="d"></span><span><b>Coming soon:</b> see any outfit on YOUR photo before you buy 🔮</span></div>
+</div>
+<div class="ovl" id="ovl">
+<aside class="drawer" id="drawer">
+ <div class="dh"><b>Your cart ♡</b><button class="hbtn" id="drawerX"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="items" id="cartItems"></div>
+ <div class="ft" id="cartFt"></div>
+</aside>
+<div class="qv" id="qv">
+ <div class="qbox">
+  <button class="xTop" id="qvX" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="stage" id="stage"><span class="decor">💜</span><span class="degBadge" id="degBadge">0°</span>
+   <div class="spin3d" id="spin3d"><div class="face front"><img id="qvImgF" src="" alt="" draggable="false"></div><div class="face back"><img id="qvImgB" src="" alt="" draggable="false"></div></div>
+   <div class="stageNote">↔️ Drag to spin · see the front &amp; back</div>
+  </div>
+  <div class="panel">
+   <span class="cat" id="qvCat"></span><h3 id="qvName"></h3><div class="pp" id="qvPrice"></div><p class="desc" id="qvDesc"></p>
+   <div class="sizes" id="qvSizes"></div>
+   <div class="qty"><button id="qMinus">−</button><span id="qQty">1</span><button id="qPlus">+</button></div>
+   <div class="qrow"><button class="addBtn" style="flex:1" id="qAdd">Add to cart 🛒</button></div>
+   <div class="tryon"><b>See it on you — coming soon 🔮</b><br>Upload your photo and the outfit drapes on your body, your curves, your height. First, we shop. 🤍</div>
+  </div>
+ </div>
+</div>
+<div class="sheet" id="sheetCheckout"><div class="grab"></div><h4>Checkout 🛍</h4><div id="checkoutBody"></div></div>
+<div id="nice"><span class="nface">😘</span><span id="niceTxt">Nice choice! 💜</span></div>
+<div id="toast"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>
