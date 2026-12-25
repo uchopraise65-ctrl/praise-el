@@ -265,7 +265,7 @@ function openCheckout(){
   <div class="locSum">\ud83d\udccd ${locLabel()}</div>
   ${pickup?"":`<div class="addrLine">\ud83c\udfe0 ${LOC.addr}</div>`}
   <div class="form"><input id="fName" placeholder="Full name"><input id="fPhone" placeholder="Phone number (the line we call you on)"></div>
-  <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
+  <div class="totRow"><span>Items \u00b7 ${cartCount()}</span><span>${money(sub)}</span></div>
   <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
   <div class="totRow big"><span>${totalLabel}</span><span>${money(total)}</span></div>
   ${feeNote}
@@ -368,7 +368,7 @@ function renderCheckoutPage(){
    <div class="selRow"><input id="cPhone" placeholder="Phone number (the line we call you on)" value="${(CINFO.phone||"").replace(/"/g,"&quot;")}"></div>
   </div>
   <div class="coCard">
-   <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
+   <div class="totRow"><span>Items \u00b7 ${cartCount()}</span><span>${money(sub)}</span></div>
    <div class="totRow"><span>Delivery</span><span id="cFeeVal">${feeLabel}</span></div>
    <div class="totRow big"><span id="cTotLab">${fee==null?"Total (before delivery)":"Total"}</span><span id="cTotVal">${money(total)}</span></div>
    <div class="totRow" id="cDiscRow" style="display:none"><span id="cDiscLab">Discount</span><span id="cDiscVal"></span></div>
