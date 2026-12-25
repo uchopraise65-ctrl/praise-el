@@ -45,7 +45,7 @@ async function openApp(){
   if(!c||!c.products||!c.products.length)throw new Error("catalog looks empty");
   APP={view:"home",catalog:c,fees:f&&f.fees?f:{v:1,fees:{}},content:ct&&ct.hero?ct:{},base:null};
   APP.base=JSON.parse(JSON.stringify({catalog:c,fees:APP.fees,content:APP.content}));
-  document.querySelectorAll("#anav button").forEach(b=>b.onclick=()=>go(b.dataset.view));
+  document.querySelectorAll("#anav button,#snav button").forEach(b=>b.onclick=()=>{document.body.classList.remove("menuOpen");go(b.dataset.view)});
   $("pubBtn").onclick=publish;
   wireShell();go("home");pending();
   try{const j=await getJsonFile("data/orders.json");window._srvOrders=(j.data&&j.data.orders)||[]}catch(e){}
