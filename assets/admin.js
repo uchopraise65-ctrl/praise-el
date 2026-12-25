@@ -703,13 +703,9 @@ function peOrderAlertBanner(o){
 async function pePollOrders(){
  if(!APP)return;
  let orders=null;
- try{
-  const r=await fetch("https://raw.githubusercontent.com/"+REPO+"/main/data/orders.json?t="+Date.now(),{cache:"no-store"});
-  if(r.ok){const j=await r.json();orders=(j&&j.orders)||[]}
- }catch(e){}
- if(!orders){
-  try{const d=await apiGetFile("data/orders.json");orders=(d&&d.orders)||[]}catch(e){return}
- }
+ try{const r=await fetch("/api/read-orders?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();orders=(j.data&&j.data.orders)||[]}}catch(e){}
+ if(!orders){try{const r=await fetch("https://raw.githubusercontent.com/"+REPO+"/main/data/orders.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();orders=(j&&j.orders)||[]}}catch(e){}}
+ if(!orders){try{const d=await apiGetFile("data/orders.json");orders=(d&&d.orders)||[]}catch(e){return}}
  if(!orders)return;
  window._srvOrders=orders;
  const alerted=store.get("pe_ordAlerted",{});
