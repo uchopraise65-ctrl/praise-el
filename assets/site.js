@@ -43,10 +43,18 @@ const DELIVERY_FEES={
 };
 try{const x=new XMLHttpRequest();x.open("GET","data/fees.json?v="+Date.now(),false);x.send(null);if(x.status===200){const F=JSON.parse(x.responseText).fees||{};for(const k in F)DELIVERY_FEES[k]=F[k]}}catch(e){}
 
+
+function pkAllowed(){return !(typeof CONTENT!=="undefined"&&CONTENT&&CONTENT.pickup&&CONTENT.pickup.on===false)}
+function modeRowHtml(){
+ if(LOC.mode==="pickup"&&!pkAllowed())LOC.mode="delivery";
+ const pk=pkAllowed();
+ return `<div class="modeRow">${pk?`<button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button>`:""}<button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>`;
+}
+
 function locFee(){
  const a=(LOC.addr||"").trim();
  if(LOC.area==="abraka"){
-  if(LOC.mode==="pickup")return DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0;
+  if(LOC.mode==="pickup")return 0;
   return a?(DELIVERY_FEES["Abraka"]!=null?DELIVERY_FEES["Abraka"]:0):null;
  }
  if(LOC.area!=="outside"||!a)return null;
@@ -233,7 +241,7 @@ function renderCart(){
    ${LOC.town==="__other"?`<div class="selRow"><input id="selOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
    <div class="selRow"><input id="selAddr" placeholder="Type your full delivery address" value="${LOC.addr||""}"></div>
   `:LOC.area==="abraka"?`
-   <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+   ${modeRowHtml()}
    ${LOC.mode==="delivery"?`<div class="selRow"><input id="selAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
   `:`<div class="payNote">\u261d\ufe0f Tap where you are to continue \ud83d\udc9c</div>`}
   ${extra}
@@ -347,12 +355,13 @@ function renderOrdersPage(){
 if(has("ordersPage"))renderOrdersPage();
 /* checkout page — the real checkout lives here, not over the home page */
 function shipNoteHtml(pickup){
- return pickup?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
+ return pickup?"<b>Pickup \u00b7 Abraka</b><br>\ud83d\udccd "+esc(pkWhere())+"<br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
   :LOC.area==="abraka"?"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way."
   :LOC.town==="Warri"?"<b>Warri delivery</b><br>Expect your goodies within <b>2-3 working days</b>. We will message you the moment it is on its way."
   :`<b>Delivery to ${locTown()}${LOC.state?", "+LOC.state:""}</b><br>We will confirm your delivery day and fee on WhatsApp \ud83d\udcac`;
 }
-function pickupSpotHtml(){return `<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 Abraka, Delta State<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.</div>`}
+function pkWhere(){const P=(typeof CONTENT!=="undefined"&&CONTENT&&CONTENT.pickup)||{};return P.address&&P.address.trim()?P.address.trim():"Abraka, Delta State"}
+function pickupSpotHtml(){return `<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 ${esc(pkWhere())}<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.</div>`}
 function coUpdateTotals(){
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee(),hint=feeHint();
  const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
@@ -386,7 +395,7 @@ function renderCheckoutPage(){
     ${LOC.town==="__other"?`<div class="selRow"><input id="cOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
     <div class="selRow"><input id="cAddr" placeholder="Type your full delivery address" value="${LOC.addr||""}"></div>
    `:LOC.area==="abraka"?`
-    <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+    ${modeRowHtml()}
     ${LOC.mode==="delivery"?`<div class="selRow"><input id="cAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
     ${LOC.mode==="pickup"?pickupSpotHtml():""}
    `:`<div class="payNote">\u261d\ufe0f Tap where you are to continue \ud83d\udc9c</div>`}

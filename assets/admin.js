@@ -162,7 +162,7 @@ function chartSvg(){
  const line=pts.map((p,i)=>(i?"L":"M")+xy(i)[0].toFixed(1)+" "+xy(i)[1].toFixed(1)).join(" ");
  const area=line+` L${(W-R)} ${H-B} L${L} ${H-B} Z`;
  const has=pts.some(p=>p.v>0);
- const ticks=[0.25,0.5,0.75].map(t=>{const y=H-B-t*(H-T-B);const v=max*t;return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="#f3dfe9" stroke-width="1"/><text x="${L}" y="${(y-4).toFixed(1)}" font-size="9" fill="#c9aec2" font-weight="700">\u20a6${v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":Math.round(v)}</text>`}).join("");
+ const ticks=has?[0.25,0.5,0.75].map(t=>{const y=H-B-t*(H-T-B);const v=max*t;return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="#f3dfe9" stroke-width="1"/><text x="${L}" y="${(y-4).toFixed(1)}" font-size="9" fill="#c9aec2" font-weight="700">\u20a6${v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":Math.round(v)}</text>`}).join(""):`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#f3dfe9" stroke-width="2"/>`;
  const label1=pts[0].d.toLocaleDateString("en-NG",{day:"numeric",month:"short"});
  const label2=pts[pts.length-1].d.toLocaleDateString("en-NG",{day:"numeric",month:"short"});
  return `<svg viewBox="0 0 ${W} ${H}" role="img">${ticks}
@@ -305,10 +305,18 @@ function renderProducts(){
  </div>`).join("");
 }
 
-/* ---------- DELIVERY ---------- */
+/* ---------- DELIVERY & PICKUP ---------- */
 function vDelivery(){
- $("view").innerHTML=`<div class="vhead"><h2>Delivery fees</h2></div>
- <p class="vhint">One line per place. \u201cState \u203a Town\u201d prices one town. Put * as the town to price a whole state. Abraka is always free. New fees go live when you Publish.</p>
+ const pk=APP.content.pickup=APP.content.pickup||{on:true,address:""};
+ $("view").innerHTML=`<div class="vhead"><h2>Delivery &amp; pickup</h2></div>
+ <p class="vhint">Every fee and option here is yours to change, Abraka included. Edit a number right in its row, or delete a row and add it back. Publish makes it live in about a minute.</p>
+ <div class="setCard"><h3>\ud83c\udfeb Pickup in Abraka</h3>
+  <p>When pickup is on, Abraka customers can choose to collect their order from your spot (always free). When it's off, they only see delivery. Pickup stays delivery-only OFF for everywhere outside Abraka.</p>
+  <label class="chk" style="justify-content:flex-start"><input type="checkbox" id="pkOn" ${pk.on!==false?"checked":""}> Allow pickup in Abraka</label>
+  <div style="margin-top:10px"><label class="lbl">Pickup spot address (what customers see)</label>
+  <input class="f" id="pkAddr" value="${esc(pk.address||"")}" placeholder="e.g. opposite Faculty of Science, DELSU Abraka"></div>
+  <p class="okTxt" id="pkHint"></p></div>
+ <div class="sectT">Delivery fees</div>
  <div class="dlist" id="dlist"></div>
  <div class="addCard"><b>Add a fee</b>
   <div class="row3" style="grid-template-columns:1fr 1fr 90px">
@@ -316,23 +324,28 @@ function vDelivery(){
    <input class="f" id="dTown" placeholder="Town (or * for whole state)">
    <input class="f" id="dFee" type="number" placeholder="Fee \u20a6">
   </div>
-  <button class="goldBtn sm" id="dAdd">Add fee</button></div>`;
+  <button class="goldBtn sm" id="dAdd">Add fee</button>
+  <p class="vhint" style="margin:0">Tip: type <b>Abraka</b> as the state to set the Abraka delivery fee.</p></div>`;
  renderFees();
+ $("pkOn").onchange=e=>{pk.on=e.target.checked;pending();$("pkHint").textContent="Pickup "+(pk.on?"on \u2705":"off \ud83d\ude48")+" \u2014 publish to make it live";};
+ $("pkAddr").oninput=e=>{pk.address=e.target.value;pending();$("pkHint").textContent="Pickup spot saved as a draft \u2014 publish to make it live";};
  $("dAdd").onclick=()=>{
-  const s=($("dState").value||"").trim(),t=($("dTown").value||"").trim()||"*",fee=Number($("dFee").value||0);
-  if(!s||fee<0){toast("Fill the state and fee \ud83d\udc9c");return}
-  if(s.toLowerCase()==="abraka"){toast("Abraka is always free \ud83d\ude9a");return}
-  const k=s+">"+t;
+  const sIn=($("dState").value||"").trim(),t=($("dTown").value||"").trim()||"*",fee=Number($("dFee").value||0);
+  if(!sIn||fee<0){toast("Fill the state and fee \ud83d\udc9c");return}
+  const k=sIn.toLowerCase()==="abraka"?"Abraka":sIn+">"+t;
   if(APP.fees.fees[k]!=null&&!confirm(k+" already has a fee. Overwrite it?"))return;
   APP.fees.fees[k]=fee;pending();renderFees();
   $("dState").value="";$("dTown").value="";$("dFee").value="";
   toast(k+" added \u2014 publish to make it live \ud83d\ude9a");
  };
 }
+function feeName(k){return k==="Abraka"?"\ud83c\udfe0 Abraka (delivery)":k.replace(">"," \u203a ")}
 function renderFees(){
- const rows=Object.entries(APP.fees.fees);
- $("dlist").innerHTML=rows.map(([k,v])=>`<div class="drow"><b>${esc(k==="Abraka"?"Abraka (home)":k)}</b><span>${v?money(v):"FREE"}</span>${k==="Abraka"?"":`<button class="mini danger" data-k="${esc(k)}">\u2715</button>`}</div>`).join("");
- $("dlist").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;delete APP.fees.fees[b.dataset.k];pending();renderFees()};
+ const rows=Object.entries(APP.fees.fees).sort(([a],[b])=>(a==="Abraka"?-1:b==="Abraka"?1:a.localeCompare(b)));
+ $("dlist").innerHTML=rows.map(([k,v])=>`<div class="drow"><b>${esc(feeName(k))}</b><label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mut)">\u20a6<input type="number" class="f" style="width:96px;padding:8px 10px;text-align:right" data-fee="${esc(k)}" value="${v||0}"></label><button class="mini danger" data-k="${esc(k)}">\u2715</button></div>`).join("")||`<p class="vhint">No fees yet.</p>`;
+ const dl=$("dlist");
+ dl.oninput=e=>{const el=e.target.closest("[data-fee]");if(!el)return;APP.fees.fees[el.dataset.fee]=Math.max(0,Number(el.value||0));pending()};
+ dl.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;if(!confirm("Delete fee "+feeName(b.dataset.k)+"? Customers there will see contact-us until you add it back."))return;delete APP.fees.fees[b.dataset.k];pending();renderFees()};
 }
 
 /* ---------- DISCOUNTS ---------- */
