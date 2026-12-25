@@ -20,7 +20,6 @@ if(CATD&&CATD.cats&&CATD.cats.length){CATS.length=0;CATD.cats.forEach(c=>CATS.pu
 const DISCOUNTS={};((CATD&&CATD.discounts)||[]).forEach(d=>{if(d&&d.active&&d.code)DISCOUNTS[String(d.code).toUpperCase()]=d});
 let PROMO=null;
 function coPromoDisc(sub){if(!PROMO)return 0;const d=DISCOUNTS[PROMO];if(!d)return 0;return Math.max(0,Math.round(d.kind==="pct"?sub*d.value/100:Math.min(d.value||0,sub)))}
-try{const x=new XMLHttpRequest();x.open("GET","data/fees.json?v="+Date.now(),false);x.send(null);if(x.status===200){const F=JSON.parse(x.responseText).fees||{};for(const k in F)DELIVERY_FEES[k]=F[k]}}catch(e){}
 
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart=store.get("pe_cart",[]),wish=new Set(store.get("pe_wish",[])),orders=store.get("pe_orders",[]);
@@ -42,6 +41,8 @@ const DELIVERY_FEES={
  "Edo>Benin City":2000,
  "Ogun>*":2000
 };
+try{const x=new XMLHttpRequest();x.open("GET","data/fees.json?v="+Date.now(),false);x.send(null);if(x.status===200){const F=JSON.parse(x.responseText).fees||{};for(const k in F)DELIVERY_FEES[k]=F[k]}}catch(e){}
+
 function locFee(){
  const a=(LOC.addr||"").trim();
  if(LOC.area==="abraka"){
