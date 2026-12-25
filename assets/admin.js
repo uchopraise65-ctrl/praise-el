@@ -570,11 +570,6 @@ function vPage(){
  <div class="peGroup"><h3>Countdown strip</h3><p class="gSub">The \u201cLaunching January\u201d line above reviews.</p>
   <div class="peCard"><div class="peRow"><div><label class="lbl">Main line</label><input class="f" id="cMain" value="${esc(c.count.main||"")}"></div><div><label class="lbl">Small line</label><input class="f" id="cSub" value="${esc(c.count.sub||"")}"></div></div></div></div>
 
-
-
- <div class="peGroup"><h3>Reviews line</h3><p class="gSub">The small note beside the Reviews heading.</p>
-  <div class="peCard"><input class="f" id="revNote" value="${esc(c.revNote||"")}" placeholder="Real words from real girlies \ud83d\udc9c"></div></div>
-
  <div class="peGroup"><h3>Footer &amp; links</h3><p class="gSub">The words and links at the bottom of every page.</p>
   <div class="peCard">
    <div><label class="lbl">Footer line</label><input class="f" id="ftTag" value="${esc(c.footer.tagline||"")}"></div>
@@ -613,7 +608,6 @@ function vPage(){
  bind("fVerse",e=>{c.faith.verse=e.target.value;pending()});
  bind("cMain",e=>{c.count.main=e.target.value;pending()});
  bind("cSub",e=>{c.count.sub=e.target.value;pending()});
- bind("revNote",e=>{c.revNote=e.target.value;pending()});
  bind("ftTag",e=>{c.footer.tagline=e.target.value;pending()});
  bind("ftNote",e=>{c.footer.note=e.target.value;pending()});
  bind("sIg",e=>{c.socials.ig=e.target.value;pending()});
