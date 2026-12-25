@@ -466,16 +466,6 @@ if(has("marqIn")){
  $("marqIn").innerHTML=(M.join("<span>\u00b7</span>")+"<span>\u00b7</span>").repeat(2);
 }
 /* reviews */
-if(has("revRow")){
- let revs=store.get("pe_revs",[]);let revRate=5;
- const R=[{n:"Blessing A. \u00b7 Abraka",t:"The wrap dress fits like it was sewn on me. Delivered same day, everything so smooth \ud83e\udd79",s:5},{n:"Kemi \u00b7 Warri",t:"She caught the vibe exactly. My glow-up budget finally has a plug \ud83d\udc9c",s:5},{n:"Ada \u00b7 Asaba",t:"Ordered Friday night, wore it to church Sunday. Everyone asked where \ud83d\ude0c",s:5},{n:"Tobi \u00b7 Benin",t:"The heels survived a whole wedding. Comfortable AND fine. 10/10",s:5}];
- function drawStars(){document.querySelectorAll("#starPick .stp").forEach((x,i)=>x.classList.toggle("on",i<revRate))}
- $("starPick").innerHTML=[1,2,3,4,5].map(i=>`<span class="stp${i<=revRate?" on":""}" data-s="${i}">\u2605</span>`).join("");
- $("starPick").addEventListener("click",e=>{const st=e.target.closest(".stp");if(!st)return;revRate=+st.dataset.s;drawStars()});
- function renderRevs(){const all=[...revs.map(r=>({n:r.n,t:r.t,s:r.s})),...R];$("revRow").innerHTML=all.map(r=>`<div class="rev"><div class="rstars">${"\u2605".repeat(r.s||5)}</div><b>${r.n}</b>${r.t}</div>`).join("")}
- $("revForm").addEventListener("submit",e=>{e.preventDefault();const n=$("revName").value.trim(),t=$("revText").value.trim();if(!n||!t){toast("Add your name and a few words \ud83d\ude4f");return}revs.unshift({n,t,s:revRate});store.set("pe_revs",revs);$("revName").value="";$("revText").value="";revRate=5;drawStars();renderRevs();toast("Thank you for the love \ud83d\udc9c")});
- renderRevs();
-}
 /* sparkles */
 let lastSp=0;addEventListener("pointermove",e=>{const t=Date.now();if(t-lastSp<70)return;lastSp=t;
  const s=document.createElement("div");s.className="spark";s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
