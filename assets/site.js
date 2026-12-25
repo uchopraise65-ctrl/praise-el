@@ -345,7 +345,7 @@ function renderCheckoutPage(){
  const stateOpts=Object.keys(NG_STATES).map(s=>`<option value="${s}" ${LOC.state===s?"selected":""}>${s}</option>`).join("");
  const townOpts=LOC.state&&NG_STATES[LOC.state]?NG_STATES[LOC.state].map(t=>`<option value="${t}" ${LOC.town===t?"selected":""}>${t}</option>`).join(""):"";
  el.innerHTML=`
-  <div class="coHead"><h3>Checkout \ud83d\udecd</h3><span>${cartCount()} item(s) \u00b7 ${money(sub)}</span></div>
+  <div class="coHead"><h3>Checkout \ud83d\udecd</h3></div>
   <div class="coCard"><b>\ud83d\udccd Where are you?</b>
    <div class="zoneRow">
     <button class="zchip ${LOC.area==="abraka"?"on":""}" data-area="abraka">\ud83c\udfe0 Abraka</button>
