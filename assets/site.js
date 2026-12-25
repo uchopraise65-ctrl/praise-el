@@ -79,8 +79,8 @@ function locLabel(){if(LOC.area==="abraka")return LOC.mode==="pickup"?"Pickup \u
 function save(){store.set("pe_cart",cart);store.set("pe_wish",[...wish]);store.set("pe_orders",orders)}
 function toast(m){if(!has("toast"))return;const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200)}
 function bump(el){if(!el)return;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
-const NICE_MSGS=["Nice choice! \ud83d\udc9c","You have eyes for good things \ud83d\ude18","Great taste! \ud83d\udc9c","You made the right choice \ud83d\ude18","Ooh, good eye! \ud83d\udc9c"];
-function nicePop(){if(!has("nice"))return;const n=$("nice");$("niceTxt").textContent=NICE_MSGS[Math.floor(Math.random()*NICE_MSGS.length)];n.classList.add("show");clearTimeout(n._h);n._h=setTimeout(()=>n.classList.remove("show"),3200)}
+const NICE_MSGS=["Great choice, you have great taste","You have such great taste"];
+function nicePop(){if(!has("nice"))return;const n=$("nice");$("niceTxt").textContent=NICE_MSGS[Math.floor(Math.random()*NICE_MSGS.length)]+" \u00b7 Added to cart \u2713";n.classList.add("show");clearTimeout(n._h);n._h=setTimeout(()=>n.classList.remove("show"),3200)}
 
 /* editable page content — hero, perks, FAQ, marquee, notifications, footer, socials (admin Page tab) */
 let CONTENT=null;
@@ -209,7 +209,7 @@ function toggleWish(p){if(wish.has(p.id)){wish.delete(p.id);toast("Removed from 
 /* cart */
 function addToCart(p,size,qty,btn){cart.push({id:p.id,name:p.name,img:p.img,price:p.price,size:size||"One size",qty:qty||1});save();renderCart();bump(has("cartBub")?$("cartBub"):null);
  if(btn){btn.classList.add("did");btn.innerHTML="\u2713 Added to cart";setTimeout(()=>{btn.classList.remove("did");btn.innerHTML="Add to Cart \ud83d\uded2"},1500)}
- toast("Added to cart \u2713 "+p.name);nicePop()}
+ nicePop()}
 function cartCount(){return cart.reduce((a,c)=>a+c.qty,0)}
 function renderCart(){
  if(has("cartBub"))$("cartBub").textContent=cartCount();
@@ -284,6 +284,7 @@ if(has("cartItems")){
 }
 function openCart(){if(!has("drawer"))return;$("drawer").classList.add("open");if(has("ovl"))$("ovl").classList.add("open")}
 if(has("cartBtn")){$("cartBtn").onclick=()=>{renderCart();openCart()}}
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#cartBtn")))return;renderCart();openCart()},true);
 function openSheet(id){if(has("ovl"))$("ovl").classList.add("open");$(id).classList.add("open")}
 function closeAll(){document.querySelectorAll(".sheet.open,.drawer.open").forEach(x=>x.classList.remove("open"));if(has("np"))$("np").classList.remove("open");if(has("qv"))$("qv").classList.remove("open");if(has("ovl")&&!((has("qv"))&&$("qv").classList.contains("open")))$("ovl").classList.remove("open")}
 if(has("drawerX"))$("drawerX").onclick=closeAll;
