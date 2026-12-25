@@ -1,7 +1,7 @@
 /* Praise_El app - shared across pages (v2 multi-page) */
 const $=id=>document.getElementById(id);
 const has=id=>!!document.getElementById(id);
-const money=n=>"\u20a6"+n.toLocaleString("en-NG");
+const money=n=>{const v=Number(n);return "\u20a6"+(isFinite(v)?v:0).toLocaleString("en-NG")};
 const WA_LINK="https://wa.me/2349060573248?text=Hi%20Praise_El%2C%20";
 const P=[
  {id:1,name:"Lilac Bloom Wrap Dress",cat:"Dresses",price:12500,old:16000,img:"assets/dress.jpg",badge:"Hot \ud83d\udd25",rate:4.8,rev:324,desc:"Soft lilac wrap that catches light and compliments. True to size, forgiving at the waist, made for church-to-brunch days."},
@@ -15,14 +15,19 @@ const CATS=[["Dresses","assets/dress.jpg"],["Heels","assets/heels.jpg"],["Bags",
 /* live catalog, discounts + fees — edited in the admin page (admin.html); the values above are the fallback */
 let CATD=null;
 try{const x=new XMLHttpRequest();x.open("GET","data/catalog.json?v="+Date.now(),false);x.send(null);if(x.status===200)CATD=JSON.parse(x.responseText)}catch(e){}
-if(CATD&&CATD.products&&CATD.products.length){P.length=0;CATD.products.forEach(p=>P.push(p))}
-if(CATD&&CATD.cats&&CATD.cats.length){CATS.length=0;CATD.cats.forEach(c=>CATS.push(c))}
-const DISCOUNTS={};((CATD&&CATD.discounts)||[]).forEach(d=>{if(d&&d.active&&d.code)DISCOUNTS[String(d.code).toUpperCase()]=d});
+if(CATD&&Array.isArray(CATD.products)&&CATD.products.length){P.length=0;CATD.products.forEach(p=>{if(p&&p.id!=null&&p.name)P.push(Object.assign({},p,{price:Number(p.price)||0,old:Number(p.old)||p.price||0}))})}
+if(CATD&&Array.isArray(CATD.cats)&&CATD.cats.length){CATS.length=0;CATD.cats.forEach(c=>{if(c&&c[0])CATS.push(c)})}
+const DISCOUNTS={};(CATD&&Array.isArray(CATD.discounts)?CATD.discounts:[]).forEach(d=>{if(d&&d.active&&d.code)DISCOUNTS[String(d.code).toUpperCase()]=d});
 let PROMO=null;
 function coPromoDisc(sub){if(!PROMO)return 0;const d=DISCOUNTS[PROMO];if(!d)return 0;return Math.max(0,Math.round(d.kind==="pct"?sub*d.value/100:Math.min(d.value||0,sub)))}
 
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cart=store.get("pe_cart",[]),wish=new Set(store.get("pe_wish",[])),orders=store.get("pe_orders",[]);
+let cart=store.get("pe_cart",[]);
+if(!Array.isArray(cart))cart=[];
+cart=cart.filter(c=>c&&c.id!=null&&c.name).map(c=>({id:c.id,name:String(c.name),img:c.img||"assets/dress.jpg",price:Number(c.price)||0,size:c.size||"One size",qty:Math.max(1,Math.round(Number(c.qty)||1))}));
+let _w=store.get("pe_wish",[]);if(!Array.isArray(_w))_w=[];
+let wish=new Set(_w);
+let orders=store.get("pe_orders",[]);if(!Array.isArray(orders))orders=[];
 let curCat="All",curQ="",qQty=1,qvId=null,qvSize=null;
 /* location (checkout) */
 const NG_STATES={"Abia":["Umuahia","Aba","Ohafia","Bende","Isuikwuato","Arochukwu"],"Adamawa":["Yola","Mubi","Jimeta","Numan","Ganye"],"Akwa Ibom":["Uyo","Eket","Ikot Ekpene","Oron","Abak"],"Anambra":["Awka","Onitsha","Nnewi","Ekwulobia","Ihiala"],"Bauchi":["Bauchi","Azare","Misau","Jama'are","Ningi"],"Bayelsa":["Yenagoa","Amassoma","Ogbia","Nembe","Ekeremor"],"Benue":["Makurdi","Otukpo","Gboko","Katsina-Ala","Vandeikya"],"Borno":["Maiduguri","Biu","Bama","Gwoza","Chibok"],"Cross River":["Calabar","Ugep","Ogoja","Ikom","Obudu"],"Delta":["Warri","Asaba","Sapele","Ughelli","Ozoro","Agbor","Kwale","Oleh","Burutu"],"Ebonyi":["Abakaliki","Afikpo","Onueke","Ezzamgbo","Ishieke"],"Edo":["Benin City","Auchi","Ekpoma","Uromi","Irrua","Uzebba"],"Ekiti":["Ado Ekiti","Ikere Ekiti","Ikole","Oye Ekiti","Emure"],"Enugu":["Enugu","Nsukka","Agbani","Awgu","Udi"],"FCT (Abuja)":["Abuja","Kubwa","Gwagwalada","Nyanya","Karu","Bwari","Lugbe","Zuba"],"Gombe":["Gombe","Kaltungo","Billiri","Dukku","Bajoga"],"Imo":["Owerri","Orlu","Okigwe","Nkwerre","Mbaise"],"Jigawa":["Dutse","Hadejia","Kazaure","Gumel","Ringim"],"Kaduna":["Kaduna","Zaria","Kafanchan","Kagoro","Makarfi"],"Kano":["Kano","Wudil","Gwarzo","Rano","Kumbotso"],"Katsina":["Katsina","Daura","Funtua","Malumfashi","Zango"],"Kebbi":["Birnin Kebbi","Argungu","Yauri","Zuru","Jega"],"Kogi":["Lokoja","Okene","Kabba","Idah","Ankpa"],"Kwara":["Ilorin","Offa","Omu-Aran","Patigi","Jebba"],"Lagos":["Ikeja","Lekki","Victoria Island","Ikoyi","Yaba","Surulere","Ikorodu","Badagry","Epe","Ajah","Agege","Alimosho","Apapa","Festac","Gbagada","Magodo","Mushin","Ojo","Oshodi","Shomolu"],"Nasarawa":["Lafia","Keffi","Nasarawa","Akwanga","Karu"],"Niger":["Minna","Bida","Suleja","Kontagora","Lapai"],"Ogun":["Abeokuta","Ijebu Ode","Sagamu","Ota","Ilaro","Ijebu Igbo"],"Ondo":["Akure","Ondo City","Owo","Okitipupa","Ikare"],"Osun":["Osogbo","Ile-Ife","Ilesa","Iwo","Ikirun"],"Oyo":["Ibadan","Ogbomosho","Oyo","Iseyin","Saki"],"Plateau":["Jos","Bukuru","Barkin Ladi","Pankshin","Langtang"],"Rivers":["Port Harcourt","Bonny","Buguma","Okrika","Eleme","Omoku"],"Sokoto":["Sokoto","Tambuwal","Wamakko","Illela","Gwadabawa"],"Taraba":["Jalingo","Wukari","Takum","Serti","Bali"],"Yobe":["Damaturu","Potiskum","Gashua","Nguru","Geidam"],"Zamfara":["Gusau","Kaura Namoda","Talata Mafara","Anka","Maru"]};
@@ -86,17 +91,18 @@ function nicePop(){if(!has("nice"))return;const n=$("nice");$("niceTxt").textCon
 let CONTENT=null;
 try{const x=new XMLHttpRequest();x.open("GET","data/content.json?v="+Date.now(),false);x.send(null);if(x.status===200)CONTENT=JSON.parse(x.responseText)}catch(e){}
 function escH(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+const esc=s=>escH(s)
 const PERK_ICONS={truck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7"/><circle cx="6" cy="19" r="1.7"/><circle cx="17.5" cy="19" r="1.7"/></svg>',
  shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5.5z"/><path d="M9 12l2 2 4-4"/></svg>',
  gift:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M5 9c-1.5-3 1-5 3-4s4 4 4 4 2-3 4-4 4.5 1 3 4"/></svg>',
  headset:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="4" height="6" rx="2"/><rect x="18" y="13" width="4" height="6" rx="2"/><path d="M20 19a4 4 0 01-4 3h-2"/></svg>'};
 function renderHero(){
- if(!(CONTENT&&CONTENT.hero&&CONTENT.hero.length)||!has("heroTrack"))return;
+ if(!(CONTENT&&Array.isArray(CONTENT.hero)&&CONTENT.hero.length)||!has("heroTrack"))return;
  const sv='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
  $("heroTrack").innerHTML=CONTENT.hero.map(s=>`<div class="slide"><div class="im"><img src="${escH(s.img)}" alt=""></div><div class="shade"></div><div class="txt"><span class="pill">${escH(s.pill)}</span><h2 class="${s.script?"script":""}">${escH(s.title)}</h2><p class="sub">${escH(s.sub)}</p><a class="cta" href="shop.html">${escH(s.cta||"Shop now")} ${sv}</a></div></div>`).join("");
 }
 function renderPerks(){
- const w=document.querySelector(".perks");if(!(CONTENT&&CONTENT.perks&&CONTENT.perks.length)||!w)return;
+ const w=document.querySelector(".perks");if(!(CONTENT&&Array.isArray(CONTENT.perks)&&CONTENT.perks.length)||!w)return;
  w.innerHTML=CONTENT.perks.map(p=>`<div class="perk"><span class="ic">${PERK_ICONS[p.icon]||PERK_ICONS.truck}</span><b>${p.t}</b><span>${escH(p.sub)}</span></div>`).join("");
 }
 function renderJoin(){
@@ -111,7 +117,7 @@ function renderFaith(){
  if(x)x.textContent=CONTENT.faith.text||"";if(v)v.textContent=CONTENT.faith.verse||"";
 }
 function renderFaq(){
- const w=document.querySelector(".faqWrap");if(!(CONTENT&&CONTENT.faq)||!w)return;
+ const w=document.querySelector(".faqWrap");if(!(CONTENT&&Array.isArray(CONTENT.faq))||!w)return;
  w.innerHTML=CONTENT.faq.map(f=>`<details class="fq"><summary>${escH(f.q)}</summary><p>${escH(f.a)}</p></details>`).join("");
 }
 function renderCount(){
@@ -120,7 +126,7 @@ function renderCount(){
  if(a)a.textContent=CONTENT.count.main||"";if(b)b.textContent=CONTENT.count.sub||"";
 }
 function renderNotifs(){
- const np=$("np");if(!(CONTENT&&CONTENT.notifs)||!np)return;
+ const np=$("np");if(!(CONTENT&&Array.isArray(CONTENT.notifs))||!np)return;
  np.innerHTML=CONTENT.notifs.map(n=>`<div class="ni"><span class="d"></span><span>${n.b?"<b>"+escH(n.b)+"</b> ":""}${escH(n.t)}</span></div>`).join("");
 }
 function renderRevNote(){if(!(CONTENT&&CONTENT.revNote))return;const n=document.querySelector(".revNote");if(n)n.textContent=CONTENT.revNote}
@@ -131,7 +137,7 @@ function renderFooter(){
  const s=CONTENT.socials,row=f.querySelector(".socialRow");
  if(s&&row)row.innerHTML=`<a href="${escH(s.ig)}" target="_blank" rel="noopener">Instagram</a> · <a href="${escH(s.tiktok)}" target="_blank" rel="noopener">TikTok</a> · <a href="${escH(s.group)}" target="_blank" rel="noopener">WhatsApp Community</a> · <a href="${escH(s.wa)}" target="_blank" rel="noopener">WhatsApp us</a>`;
 }
-renderHero();renderPerks();renderJoin();renderFaith();renderFaq();renderCount();renderNotifs();renderRevNote();renderFooter();
+[renderHero,renderPerks,renderJoin,renderFaith,renderFaq,renderCount,renderNotifs,renderRevNote,renderFooter].forEach(f=>{try{f()}catch(e){console.warn(e)}});
 /* theme */
 if(has("themeBtn")){
  if(store.get("pe_dark",false))document.body.classList.add("dark");
@@ -207,7 +213,7 @@ if(has("camBtn")){$("camBtn").onclick=()=>toast("Snap-a-style visual search is c
 if(has("filterBtn")){$("filterBtn").onclick=()=>toast("Filters are coming soon \ud83d\udd2e")}
 function toggleWish(p){if(wish.has(p.id)){wish.delete(p.id);toast("Removed from wishlist")}else{wish.add(p.id);toast("Saved to your wishlist \ud83d\udc9c")}save();if(has("grid"))renderGrid();if(has("wishPage"))renderWishPage();if(has("wishBub"))$("wishBub").textContent=wish.size}
 /* cart */
-function addToCart(p,size,qty,btn){cart.push({id:p.id,name:p.name,img:p.img,price:p.price,size:size||"One size",qty:qty||1});save();renderCart();bump(has("cartBub")?$("cartBub"):null);
+function addToCart(p,size,qty,btn){if(!p)return;cart.push({id:p.id,name:p.name,img:p.img,price:p.price,size:size||"One size",qty:qty||1});save();try{renderCart()}catch(e){}bump(has("cartBub")?$("cartBub"):null);
  if(btn){btn.classList.add("did");btn.innerHTML="\u2713 Added to cart";setTimeout(()=>{btn.classList.remove("did");btn.innerHTML="Add to Cart \ud83d\uded2"},1500)}
  nicePop()}
 function cartCount(){return cart.reduce((a,c)=>a+c.qty,0)}
@@ -283,8 +289,9 @@ if(has("cartItems")){
   save();renderCart()});
 }
 function openCart(){if(!has("drawer"))return;$("drawer").classList.add("open");if(has("ovl"))$("ovl").classList.add("open")}
-if(has("cartBtn")){$("cartBtn").onclick=()=>{renderCart();openCart()}}
-document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#cartBtn")))return;renderCart();openCart()},true);
+function cartTap(){try{renderCart()}catch(e){}openCart()}
+if(has("cartBtn")){$("cartBtn").onclick=cartTap}
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#cartBtn")))return;cartTap()},true);
 function openSheet(id){if(has("ovl"))$("ovl").classList.add("open");$(id).classList.add("open")}
 function closeAll(){document.querySelectorAll(".sheet.open,.drawer.open").forEach(x=>x.classList.remove("open"));if(has("np"))$("np").classList.remove("open");if(has("qv"))$("qv").classList.remove("open");if(has("ovl")&&!((has("qv"))&&$("qv").classList.contains("open")))$("ovl").classList.remove("open")}
 if(has("drawerX"))$("drawerX").onclick=closeAll;
@@ -460,7 +467,7 @@ if(has("checkoutPage")){
  if(has("cartFt"))$("cartFt").addEventListener("input",()=>setTimeout(coUpdateTotals,0));
 }
 /* quick view + 360 spin */
-function openQV(p){
+function openQV(p){if(!p)return;
  qvId=p.id;qvSize=null;qQty=1;$("qQty").textContent="1";
  $("qvCat").textContent=p.cat;$("qvName").textContent=p.name;
  $("qvPrice").innerHTML=money(p.price)+`<s>${money(p.old)}</s>`;$("qvDesc").textContent=p.desc;
@@ -518,4 +525,4 @@ let lastSp=0;addEventListener("pointermove",e=>{const t=Date.now();if(t-lastSp<7
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 /* init */
 if(has("wishBub"))$("wishBub").textContent=wish.size;
-renderCart();
+try{renderCart()}catch(e){console.warn(e)}
