@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8"><title>MOB RIG</title><style>body{font-family:monospace;margin:0;display:flex;gap:8px}#side{width:480px;padding:8px;font-size:12px}button{display:block;width:100%;margin:3px 0;padding:7px;font-size:12px}#log{background:#000;color:#0f0;height:340px;overflow:auto;padding:6px;white-space:pre-wrap}iframe{width:390px;height:844px;border:2px solid #333}</style></head><body>
+<iframe id="f" src="index.html"></iframe>
+<div id="side">
+<button onclick="fresh()">1 fresh reload (clear storage)</button>
+<button onclick="sc('corrupt')">2 corrupt pe_cart (object)</button>
+<button onclick="sc('nullprice')">3 cart item price null</button>
+<button onclick="sc('noqty')">4 cart item missing qty</button>
+<button onclick="sc('stuckovl')">5 stuck open overlay</button>
+<button onclick="sc('nullold')">6 product old price null (from admin edit)</button>
+<button onclick="runAdd()">ADD test</button>
+<button onclick="runCart()">CART test</button>
+  <button onclick="DIAG()">DIAG (script state + errors)</button>
+<button onclick="hit()">HIT TEST (what covers the buttons)</button>
+<pre id="log"></pre>
+</div>
+<script>
+const L=t=>{const d=document.getElementById("log");d.textContent=t+"\n"+d.textContent};
+function win(){return document.getElementById("f").contentWindow}
+function doc(){return document.getElementById("f").contentDocument}
+function hook(){const w=win();w.__errs=[];w.addEventListener("error",e=>{w.__errs.push(e.message+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno);L("JS ERROR: "+e.message)});
+ const co=w.console.error.bind(w.console);w.console.error=(...a)=>{w.__errs.push("console.error: "+a.map(String).join(" ").slice(0,200));co(...a)}}
+document.getElementById("f").addEventListener("load",()=>{hook();L("iframe loaded")});
+function sc(k){const d=doc(),w=win();if(k==="corrupt"){d.defaultView.localStorage.setItem("pe_cart",JSON.stringify({a:1}))}
+ if(k==="nullprice"){d.defaultView.localStorage.setItem("pe_cart",JSON.stringify([{id:1,name:"X",img:"assets/dress.jpg",price:null,size:"One size",qty:1}]))}
+ if(k==="noqty"){d.defaultView.localStorage.setItem("pe_cart",JSON.stringify([{id:1,name:"X",img:"assets/dress.jpg",price:12500,size:"One size"}]))}
+ if(k==="stuckovl"){setTimeout(()=>{d.getElementById("ovl").classList.add("open");L("ovl forced open")},800)}
+ if(k==="nullold"){setTimeout(()=>{const p=JSON.parse(d.defaultView.localStorage.getItem("pe_lastCat")||"null")||{};L("nullold: needs catalog patch, skipped")},100)}
+ if(k!=="stuckovl"&&k!=="nullold"){w.location.href="index.html?r="+Math.random();setTimeout(()=>{L("scenario "+k+" set")},600)}}
+function fresh(){const w=win();try{w.localStorage.clear()}catch(e){}w.location.href="index.html?r="+Math.random();L("fresh reload, storage cleared")}
+function runAdd(){const w=win(),d=doc();try{const b=d.querySelector(".addBtn");const txt1=b.textContent.trim();b.click();
+ setTimeout(()=>{const b2=d.querySelector(".addBtn");L("ADD: before='"+txt1+"' after='"+(b2?b2.textContent.trim():"?")+"' nice="+((d.getElementById("nice")||{}).className)+" badge="+((d.getElementById("cartBub")||{}).textContent)+" errs="+JSON.stringify(w.__errs))},600)}catch(e){L("ADD threw: "+e.message)}}
+function runCart(){const w=win(),d=doc();try{d.getElementById("cartBtn").click();
+ setTimeout(()=>{const dr=d.getElementById("drawer");L("CART: drawer.class='"+dr.className+"' ovl='"+(d.getElementById("ovl").className)+"' errs="+JSON.stringify(w.__errs))},600)}catch(e){L("CART threw: "+e.message)}}
+function hit(){const w=win(),d=doc();try{const cb=d.getElementById("cartBtn");const r=cb.getBoundingClientRect();const el=w.document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+ L("HIT cartBtn center -> "+el.tagName+"."+(el.id||el.className));
+ const ab=d.querySelector(".addBtn");const r2=ab.getBoundingClientRect();const el2=w.document.elementFromPoint(r2.left+r2.width/2,r2.top+r2.height/2);
+ L("HIT addBtn center -> "+el2.tagName+"."+(el2.id||el2.className));
+ L("innerWidth="+w.innerWidth+" header display="+w.getComputedStyle(d.querySelector("header")).display+" bnav display="+(d.getElementById("bnav")?w.getComputedStyle(d.getElementById("bnav")).display:"none"))}catch(e){L("HIT threw: "+e.message)}}
+setTimeout(()=>{L("RIG READY (iframe load event logs below)")},100);
+function DIAG(){
+ let out="";
+ try{
+  const d=window.frames[0].document, w=window.frames[0];
+  let cart=[]; try{cart=JSON.parse(w.localStorage.getItem("pe_cart")||"[]")}catch(e){}
+  if(!Array.isArray(cart))cart=[];
+  const dr=d.querySelector("#drawer");
+  out+="sitejs="+typeof w.addToCart+" cards="+d.querySelectorAll(".card").length+
+   " badge="+(d.querySelector("#cartBub")||{}).textContent+
+   " cartN="+cart.length+" drawer="+(dr?dr.className:"none")+
+   " errs="+((w.__errs||[]).join("|")||"none");
+ }catch(e){out+=" EXC:"+e}
+ L("DIAG "+out);
+}
+
+</script></body></html>

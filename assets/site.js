@@ -328,10 +328,16 @@ function openCheckout(){
   const addr=pickup?"":LOC.addr;
   if(!name||!phone||(addr===""&&!pickup)){toast(pickup?"Fill your name and phone first \ud83d\ude4f":"Fill your name, phone and address first \ud83d\ude4f");return}
   const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
-  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()+(addr&&!pickup?" · "+addr:"")});
-  save();cart=[];save();renderCart();
+  const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const oitems=cart.map(c=>c.qty+"\u00d7 "+c.name+(c.size&&c.size!=="One size"?" ("+c.size+")":"")+" \u2014 "+money(c.price*c.qty));
+  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),ts:Date.now(),total,items:cartCount(),name,phone,loc:locLabel()+(addr&&!pickup?" · "+addr:""),pay:"unpaid",src:"web"});
+  save();
+  try{fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order:orders[0]})}).catch(()=>{})}catch(e){}
+  const waTxt="\u2728 NEW ORDER \u00b7 Praise_El \ud83d\udc9c\nOrder "+id+"\nName: "+name+"\nPhone: "+phone+"\n\nItems:\n"+oitems.map(x=>"\u2022 "+x).join("\n")+"\n\n"+(pickup?"Delivery: Pickup (Abraka)":"Delivery: "+locLabel()+(addr?" · "+addr:""))+"\nTotal: "+money(total)+(fee==null?" (delivery fee confirmed on chat)":"");
+  const waUrl="https://wa.me/2349060573248?text="+encodeURIComponent(waTxt);
+  cart=[];save();renderCart();
   const ship=shipNoteHtml(pickup);
-  $("checkoutBody").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p></div>`;
+  $("checkoutBody").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><a class="payBtn" style="text-decoration:none;display:block;text-align:center;margin-top:14px" href="${waUrl}" target="_blank" rel="noopener">Send order on WhatsApp \ud83d\udcac</a><div class="payNote">One tap sends your order straight to Praise_El on WhatsApp for confirmation \ud83d\udc9c</div></div>`;
  });
 }
 /* wishlist page */
@@ -434,12 +440,15 @@ function placeOrderPage(){
  if(!name||!phone){toast("Fill your name and phone first \ud83d\ude4f");return}
  const disc=coPromoDisc(sub);let total=(fee==null?sub:sub+fee)-disc;
  const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ const oitems=cart.map(c=>c.qty+"\u00d7 "+c.name+(c.size&&c.size!=="One size"?" ("+c.size+")":"")+" \u2014 "+money(c.price*c.qty));
  orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),ts:Date.now(),total,items:cartCount(),name,phone,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:""),promo:PROMO||null,pay:"unpaid",src:"web"});
  save();
+ const waTxt="\u2728 NEW ORDER \u00b7 Praise_El \ud83d\udc9c\nOrder "+id+"\nName: "+name+"\nPhone: "+phone+(PROMO?"\nCode: "+PROMO:"")+"\n\nItems:\n"+oitems.map(x=>"\u2022 "+x).join("\n")+"\n\n"+(pickup?"Delivery: Pickup (Abraka)":"Delivery: "+locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:""))+"\nTotal: "+money(total)+(fee==null?" (delivery fee confirmed on chat)":"");
+ const waUrl="https://wa.me/2349060573248?text="+encodeURIComponent(waTxt);
  try{fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order:orders[0]})}).catch(()=>{})}catch(e){}
  cart=[];save();renderCart();
  const ship=shipNoteHtml(pickup);
- $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns">${(CONTENT&&CONTENT.paystack)?`<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="${escH(CONTENT.paystack)}" target="_blank" rel="noopener">Pay now \ud83d\udcb3</a>`:""}<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
+ $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns"><a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="${waUrl}" target="_blank" rel="noopener">Send order on WhatsApp \ud83d\udcac</a>${(CONTENT&&CONTENT.paystack)?`<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="${escH(CONTENT.paystack)}" target="_blank" rel="noopener">Pay now \ud83d\udcb3</a>`:""}<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
 }
 let CINFO=store.get("pe_cinfo",{name:"",phone:""});
 if(has("checkoutPage")){
