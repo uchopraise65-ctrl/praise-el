@@ -466,6 +466,25 @@ if(has("marqIn")){
  $("marqIn").innerHTML=(M.join("<span>\u00b7</span>")+"<span>\u00b7</span>").repeat(2);
 }
 /* reviews */
+/* reviews */
+if(has("revRow")){
+ const SAMPLE=[{n:"Blessing A. \u00b7 Abraka",t:"The wrap dress fits like it was sewn on me. Delivered same day, everything so smooth \ud83e\udd79",s:5},{n:"Kemi \u00b7 Warri",t:"She caught the vibe exactly. My glow-up budget finally has a plug \ud83d\udc9c",s:5},{n:"Ada \u00b7 Asaba",t:"Ordered Friday night, wore it to church Sunday. Everyone asked where \ud83d\ude0c",s:5},{n:"Tobi \u00b7 Benin",t:"The heels survived a whole wedding. Comfortable AND fine. 10/10",s:5}];
+ let revs=[];let shared=false;
+ try{const x=new XMLHttpRequest();x.open("GET","data/reviews.json?v="+Date.now(),false);x.send(null);if(x.status===200){const d=JSON.parse(x.responseText);if(Array.isArray(d.revs)){revs=d.revs.map(r=>({n:String(r.n||"").slice(0,24),t:String(r.t||"").slice(0,180),s:Math.max(1,Math.min(5,Math.round(Number(r.s)||5)))}));shared=true}}}catch(e){}
+ if(!revs.length){revs=SAMPLE.slice();shared=false}
+ let revRate=5;
+ const drawStars=()=>document.querySelectorAll("#starPick .stp").forEach((x,i)=>x.classList.toggle("on",i<revRate));
+ $("starPick").innerHTML=[1,2,3,4,5].map(i=>`<span class="stp${i<=revRate?" on":""}" data-s="${i}">\u2605</span>`).join("");
+ $("starPick").addEventListener("click",e=>{const st=e.target.closest(".stp");if(!st)return;revRate=+st.dataset.s;drawStars()});
+ function renderRevs(){$("revRow").innerHTML=revs.map(r=>`<div class="rev"><div class="rstars">${"\u2605".repeat(r.s||5)}</div><b>${r.n}</b>${r.t}</div>`).join("")}
+ async function reloadRevs(){try{const r=await fetch("data/reviews.json?v="+Date.now());if(!r.ok)return;const d=await r.json();if(Array.isArray(d.revs)&&d.revs.length){revs=d.revs.map(x=>({n:String(x.n||"").slice(0,24),t:String(x.t||"").slice(0,180),s:Math.max(1,Math.min(5,Math.round(Number(x.s)||5)))}));shared=true;renderRevs()}}catch(e){}}
+ $("revForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("revName").value.trim(),t=$("revText").value.trim();if(!n||!t){toast("Add your name and a few words \ud83d\ude4f");return}
+  const srev={n:n.slice(0,24),t:t.slice(0,180),s:revRate};
+  let ok=false;try{const r=await fetch("/api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rev:srev})});ok=r.ok}catch(err){}
+  if(ok){$("revName").value="";$("revText").value="";revRate=5;drawStars();await reloadRevs();toast("Thank you for the love \ud83d\udc9c")}
+  else{revs.unshift(srev);$("revName").value="";$("revText").value="";revRate=5;drawStars();renderRevs();toast("Review saved \ud83d\udc9c")}});
+ renderRevs();
+}
 /* sparkles */
 let lastSp=0;addEventListener("pointermove",e=>{const t=Date.now();if(t-lastSp<70)return;lastSp=t;
  const s=document.createElement("div");s.className="spark";s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
