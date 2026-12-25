@@ -13,8 +13,8 @@
 <body>
 <div id="lock" class="lockWrap">
  <div class="lockCard">
-  <div class="crown">♛</div>
-  <h1>Praise_El <span>Admin</span></h1>
+  <img class="lockLogo" src="assets/logo-light.png" alt="Praise_El">
+  <p class="lockSub">Admin</p>
   <p id="lockHint">Enter your admin PIN</p>
   <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
   <button id="lockBtn" class="goldBtn">Unlock</button>
@@ -24,16 +24,13 @@
 <div id="app" style="display:none">
  <aside class="side" id="side">
   <div class="sbrand">
-   <span class="slogoWrap">
-    <svg class="slogo" viewBox="0 0 48 48" fill="none"><path d="M24 12c-1.8 0-3.2 1.4-3.2 3.2S22.2 18.3 24 18.3c.9 0 1.6.7 1.6 1.6l-.1 1L9 29.5c-1.6 1.2-.8 3.8 1.2 3.8h27.6c2 0 2.8-2.6 1.2-3.8l-15.6-8.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 4.5l1.3 2.8 3 .5-2.2 2.2.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.2 3-.5L24 4.5z" fill="currentColor"/></svg>
-   </span>
-   <b>Praise_El</b>
-   <i>Handpicked, Slay,<br>and Affordable. ♥</i>
+   <img class="slogoImg" src="assets/logo-dark.png" alt="Praise_El · Luxury Within Reach">
   </div>
   <nav class="snav" id="snav">
    <button data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19v-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20.5v-6h5v6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Dashboard</span></button>
    <button data-view="products"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 8h13l-1 12h-11l-1-12z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 10.5V7a3.2 3.2 0 0 1 6.4 0v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Products</span></button>
    <button data-view="orders"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h2l2.2 10.5h9.6L20 8H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="19" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg><span>Orders</span><em id="ordBadge" class="sbadge" style="display:none">0</em></button>
+   <button data-view="notifs"><svg viewBox="0 0 24 24" fill="none"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Notifications</span></button>
    <button data-view="customers"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 19c.6-3 2.6-4.5 5.2-4.5S13.6 16 14.2 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.6" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 14.7c2.6-.4 4.3 1 4.8 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Customers</span></button>
    <button data-view="discounts"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h5.2c.4 0 .8.16 1.06.44l7.6 7.6a1.5 1.5 0 0 1 0 2.12l-5.2 5.2a1.5 1.5 0 0 1-2.12 0l-7.6-7.6A1.5 1.5 0 0 1 4 10.7V5.5z" stroke="currentColor" stroke-width="1.8"/><circle cx="8.3" cy="8.3" r="1.3" fill="currentColor"/></svg><span>Discounts</span></button>
    <button data-view="delivery"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h10v9H3zM13 10h4l3 3v3h-7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="18" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg><span>Delivery</span></button>
@@ -57,17 +54,10 @@
     <button class="abell" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><em id="bellCount">3</em></button>
     <div class="apop" id="bellPop"></div>
    </div>
-   <button class="aava" id="avaBtn" title="Settings">P<em>▾</em></button>
+   <button class="aava" id="avaBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5l1 2.2 2.4-.5.5 2.4 2.2 1-1.2 2.1 1.2 2.1-2.2 1-.5 2.4-2.4-.5-1 2.2-1-2.2-2.4.5-.5-2.4-2.2-1 1.2-2.1-1.2-2.1 2.2-1 .5-2.4 2.4.5 1-2.2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   </header>
   <main id="view"></main>
  </div>
- <nav class="anav" id="anav">
-  <button data-view="home">🏠<span>Home</span></button>
-  <button data-view="products">📦<span>Products</span></button>
-  <button data-view="orders">🧾<span>Orders</span></button>
-  <button data-view="page">🎨<span>Page</span></button>
-  <button data-view="settings">⚙️<span>Settings</span></button>
- </nav>
 </div>
 <div id="toast" class="atoast"></div>
 <script src="assets/admin.js"></script>

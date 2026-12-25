@@ -55,7 +55,7 @@ async function openApp(){
 function go(v){APP.view=v;document.querySelectorAll("#anav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));render()}
 function render(){
  const v=APP.view;
- if(v==="home")vHome();else if(v==="products")vProducts();else if(v==="delivery")vDelivery();
+ if(v==="home")vHome();else if(v==="products")vProducts();else if(v==="delivery")vDelivery();else if(v==="notifs")vNotifs();
  else if(v==="discounts")vDiscounts();else if(v==="orders")vOrders();else if(v==="customers")vCustomers();else if(v==="page")vPage();else vSettings();
 }
 function pending(){
@@ -196,7 +196,7 @@ function vHome(){
  const top=ps.filter(p=>!p.hidden).slice(0,3);
  $("view").innerHTML=`
  <div class="dhead">
-  <div><h2>Welcome back, Admin! \ud83d\udc51</h2><p>Here's what's happening with your store today.</p></div>
+  <div><h2>Welcome back, Admin! \ud83d\udc51</h2><p>Here's what's happening with your store today.${window._demoOn?' <span class="demoChip">🧪 sample numbers — wiped before launch 💜</span>':""}</p></div>
   <span class="dateChip">\ud83d\udcc5 ${esc(dateStr)}</span>
  </div>
  <div class="dstats">
@@ -231,6 +231,47 @@ function vHome(){
  </div>`;
  document.querySelectorAll('[data-go]').forEach(el=>el.onclick=e=>{e.preventDefault();go(el.dataset.go)});
  updateBadges();
+}
+
+
+/* ---------- NOTIFICATIONS ---------- */
+function vNotifs(){
+ const c=APP.content||{};if(!c.notifs)c.notifs=[];
+ $("view").innerHTML=`
+ <div class="vhead"><h2>Notifications 🔔</h2></div>
+ <p class="vhint">Everything you send shows behind the bell 🔔 on the store for every customer. Sending is instant, no Publish needed. Taking one down is instant too.</p>
+ <div class="peCard">
+  <div><label class="lbl">Bold title</label><input class="f" id="nfB" maxlength="24" placeholder="e.g. Friday Drop"></div>
+  <div style="margin-top:8px"><label class="lbl">The message</label><textarea class="f" id="nfT" rows="2" placeholder="new pieces land Friday 8pm WAT. Set your alarm 💜"></textarea></div>
+  <div style="margin-top:12px"><button class="goldBtn sm" id="nfSend">📣 Send to the store</button></div>
+ </div>
+ <div class="peGroup"><h3>Live on the store</h3><p class="gSub">What customers see today.</p><div class="peList" id="nfList"></div></div>`;
+ const draw=()=>{
+  $("nfList").innerHTML=c.notifs.length?c.notifs.map((n,i)=>`<div class="peCard nfRow" data-ni="${i}"><div class="nfTxt"><b>${esc(n.b||"")}</b> ${esc(n.t||"")}</div><button class="mini danger" data-ndel title="Take down">✕</button></div>`).join(""):`<div class="chartEmpty">Nothing live yet — send your first note above 💜</div>`;
+  document.querySelectorAll("#nfList [data-ndel]").forEach(b=>b.onclick=async()=>{
+   const i=+b.closest("[data-ni]").dataset.ni;if(!confirm("Take this note off the store?"))return;
+   const keep=c.notifs[i];c.notifs.splice(i,1);
+   if(!await pushContentOnly()){c.notifs.splice(i,0,keep)}
+   vNotifs()});
+ };
+ draw();
+ $("nfSend").onclick=async()=>{
+  const b=$("nfB").value.trim(),t=$("nfT").value.trim();
+  if(!b&&!t){toast("Write a little message first 💜");return}
+  if(c.notifs.length>=8){toast("Eight notes is plenty — take one down first 💜");return}
+  c.notifs.push({b:b,t:t});
+  $("nfB").value="";$("nfT").value="";
+  if(await pushContentOnly()){toast("Sent 📣 every customer sees it in about a minute");vNotifs()}
+  else{c.notifs.pop();vNotifs()}
+ };
+ updateBadges();
+}
+async function pushContentOnly(){
+ if(!tok()){toast("Connect GitHub in Settings first 💜");go("settings");return false}
+ try{
+  await putFile("data/content.json",JSON.stringify(APP.content,null,1),"Admin: notifications · "+stamp());
+  APP.base.content=JSON.parse(JSON.stringify(APP.content));pending();return true;
+ }catch(e){toast("Couldn't send: "+e.message);return false}
 }
 
 /* ---------- PRODUCTS ---------- */
@@ -394,8 +435,27 @@ async function getJsonFile(path){
  const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
  return {data:JSON.parse(new TextDecoder().decode(bytes)),sha:j.sha};
 }
+
+/* ---------- demo (pre-launch sample data; delete this block before launch) ---------- */
+let _demoCache=null;
+function demoOrders(){
+ if(_demoCache)return _demoCache;
+ window._demoOn=true;
+ const ps=(APP.catalog.products||[]).filter(p=>!p.hidden);
+ const pick=i=>ps[i%Math.max(1,ps.length)]||{id:"1",name:"Lilac Bloom Wrap Dress",price:12500,img:"assets/dress.jpg"};
+ const people=[["Amaka Obi","+234 803 000 0001"],["Blessing Eze","+234 803 000 0002"],["Chidinma Okafor","+234 803 000 0003"],["Tega Efe","+234 803 000 0004"],["Mrs. Joy Ada","+234 803 000 0005"]];
+ const plan=[[0,1,12,1],[1,1,9,1],[2,2,7,1],[0,1,5,0],[1,1,4,1],[3,1,2,1],[2,1,1,0],[0,2,0,1]];
+ const now=Date.now();
+ _demoCache=plan.map((r,i)=>{const p=pick(r[0]);const ts=now-r[2]*86400000-(i%5)*3600000;
+  return {id:"PE-SMP"+String(i+1).padStart(2,"0"),name:people[i%people.length][0],phone:people[i%people.length][1],total:p.price*r[1],ts:ts,
+   date:new Date(ts).toLocaleDateString("en-NG",{day:"numeric",month:"short",year:"numeric"}),
+   items:[{name:p.name,qty:r[1],price:p.price,img:p.img}],itemIds:[p.id],loc:"Abraka",state:"Delta",mode:"delivery",done:!!r[3],src:"demo"}});
+ return _demoCache;
+}
+
 function allOrders(){
  const local=store.get("pe_orders",[]),srv=window._srvOrders||[];
+ if(!local.length&&!srv.length)return demoOrders();
  const byId={};local.forEach(o=>{byId[o.id]=o});srv.forEach(o=>{byId[o.id]=o});
  return Object.values(byId).sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
@@ -472,7 +532,7 @@ function vPage(){
  if(!c.join)c.join={};if(!c.faith)c.faith={};if(!c.count)c.count={};if(!c.footer)c.footer={};if(!c.socials)c.socials={};
  $("view").innerHTML=`
  <div class="vhead"><h2>Page content</h2></div>
- <div class="peNote">\ud83d\udca1 Everything shoppers see: the hero slides, perks, FAQ, the little strip, notifications, footer and links. Change anything here, press <b>Publish</b>, and the whole store updates in about a minute.</div>
+ <div class="peNote">\ud83d\udca1 Everything shoppers see: the hero slides, perks, FAQ, the little strip, footer and links. Change anything here, press <b>Publish</b>, and the whole store updates in about a minute.</div>
 
  <div class="peGroup"><h3>Hero slides</h3><p class="gSub">The big pictures at the top of the home page. Upload a new photo or rewrite the words on any slide.</p>
   <div class="peList" id="heroList"></div>
@@ -505,9 +565,7 @@ function vPage(){
  <div class="peGroup"><h3>Countdown strip</h3><p class="gSub">The \u201cLaunching January\u201d line above reviews.</p>
   <div class="peCard"><div class="peRow"><div><label class="lbl">Main line</label><input class="f" id="cMain" value="${esc(c.count.main||"")}"></div><div><label class="lbl">Small line</label><input class="f" id="cSub" value="${esc(c.count.sub||"")}"></div></div></div></div>
 
- <div class="peGroup"><h3>Notifications \ud83d\udd14</h3><p class="gSub">The three notes behind the bell icon.</p>
-  <div class="peList" id="notifList"></div>
-  <div style="margin-top:8px"><button class="chip" id="notifAdd">+ Add note</button></div></div>
+
 
  <div class="peGroup"><h3>Reviews line</h3><p class="gSub">The small note beside the Reviews heading.</p>
   <div class="peCard"><input class="f" id="revNote" value="${esc(c.revNote||"")}" placeholder="Real words from real girlies \ud83d\udc9c"></div></div>
@@ -541,7 +599,6 @@ function vPage(){
    <textarea class="f" data-pk="a" rows="2" placeholder="Answer">${esc(f.a||"")}</textarea>
    <div><button class="mini danger" data-fdel>Delete question</button></div></div></div>`).join("");
  $("marqList").innerHTML=c.marq.map((m,i)=>`<div class="peRow3" data-mi="${i}"><span style="grid-column:1/3">${peRow("m",m)}</span><button class="mini danger" data-mdel>\u2715</button></div>`).join("");
- $("notifList").innerHTML=c.notifs.map((n,i)=>`<div class="peCard" data-ni="${i}"><div class="peRow"><div><label class="lbl">Bold part</label><input class="f" data-pk="b" value="${esc(n.b||"")}"></div><div><label class="lbl">Rest</label><input class="f" data-pk="t" value="${esc(n.t||"")}"></div></div><div><button class="mini danger" data-ndel>Delete note</button></div></div>`).join("");
  const bind=(id,fn)=>{const el=$(id);if(el)el.oninput=fn};
  bind("jTitle",e=>{c.join.title=e.target.value;pending()});
  bind("jSub",e=>{c.join.sub=e.target.value;pending()});
@@ -573,9 +630,6 @@ function vPage(){
  list("marqList","[data-mi]",(card,t,click)=>{const i=+card.dataset.mi;
   if(click&&t.hasAttribute("data-mdel")){c.marq.splice(i,1);pending();vPage();return}
   c.marq[i]=t.value;pending()});
- list("notifList","[data-ni]",(card,t,click)=>{const i=+card.dataset.ni;
-  if(click&&t.hasAttribute("data-ndel")){c.notifs.splice(i,1);pending();vPage();return}
-  c.notifs[i][t.dataset.pk]=t.value;pending()});
  if(!$("upHero")){const f=document.createElement("input");f.type="file";f.accept="image/*";f.id="upHero";f.hidden=true;document.body.appendChild(f);
   f.onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file||UP_IDX<0)return;toast("Uploading photo\u2026");
   try{const path=await uploadAsset(file);c.hero[UP_IDX].img=path;pending();vPage();toast("Photo saved \ud83d\udcf8 publish to make it live")}catch(err){toast(err.message)}}}
@@ -583,7 +637,6 @@ function vPage(){
  $("heroDel").onclick=()=>{if(c.hero.length>1&&confirm("Remove the last slide?")){c.hero.pop();pending();vPage()}};
  $("faqAdd").onclick=()=>{c.faq.push({q:"New question?",a:"The answer."});pending();vPage()};
  $("marqAdd").onclick=()=>{c.marq.push("\ud83d\udc9c New line");pending();vPage()};
- $("notifAdd").onclick=()=>{if(c.notifs.length<6){c.notifs.push({b:"Note",t:""});pending();vPage()}else toast("Six notes is plenty \ud83d\udc9c")};
 }
 
 /* ---------- SETTINGS ---------- */
