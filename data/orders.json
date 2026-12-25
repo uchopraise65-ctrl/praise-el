@@ -52,6 +52,19 @@
    "promo": "",
    "pay": "unpaid",
    "src": "web"
+  },
+  {
+   "id": "PE-UA2CSB",
+   "ts": 1798193467666,
+   "date": "25 Dec",
+   "total": 12500,
+   "items": 1,
+   "name": "Praise",
+   "phone": "09157229835",
+   "loc": "Delivery · Abraka 🚚 · Ekrejeta",
+   "promo": "",
+   "pay": "unpaid",
+   "src": "web"
   }
  ]
 }
