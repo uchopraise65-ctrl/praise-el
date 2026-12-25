@@ -102,5 +102,12 @@
    "desc": "Featherweight silk-blend wrap. Tie it high, tie it low, either way it finishes the look."
   }
  ],
- "discounts": []
+ "discounts": [
+  {
+   "code": "HELLO5",
+   "kind": "pct",
+   "value": 5,
+   "active": true
+  }
+ ]
 }
