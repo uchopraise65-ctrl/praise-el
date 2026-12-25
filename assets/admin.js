@@ -47,7 +47,9 @@ async function openApp(){
   APP.base=JSON.parse(JSON.stringify({catalog:c,fees:APP.fees,content:APP.content}));
   document.querySelectorAll("#anav button").forEach(b=>b.onclick=()=>go(b.dataset.view));
   $("pubBtn").onclick=publish;
-  go("home");pending();
+  wireShell();go("home");pending();
+  try{const j=await getJsonFile("data/orders.json");window._srvOrders=(j.data&&j.data.orders)||[]}catch(e){}
+  if(APP.view==="home")vHome();updateBadges();
  }catch(e){$("view").innerHTML=`<div class="emptyBig">Couldn't load the store data \ud83d\ude22<br><small>${esc(e.message)}</small></div>`}
 }
 function go(v){APP.view=v;document.querySelectorAll("#anav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));render()}
@@ -105,33 +107,130 @@ async function uploadAsset(file){
  return "assets/"+name;
 }
 
-/* ---------- HOME ---------- */
+/* ---------- HOME (dashboard) ---------- */
+function updateBadges(){
+ const list=allOrders(),n=list.filter(o=>!orderDone(o)).length;
+ const b=$("ordBadge");if(b){b.textContent=n;b.style.display=n?"":"none"}
+ const bc=$("bellCount");if(bc&&APP.content&&APP.content.notifs)bc.textContent=APP.content.notifs.length;
+}
+function wireShell(){
+ const pop=$("bellPop"),bell=$("bellBtn");
+ if(bell&&!bell._w){
+  bell._w=1;
+  bell.addEventListener("click",e=>{
+   e.stopPropagation();pop.classList.toggle("open");
+   const ns=(APP.content&&APP.content.notifs)||[];
+   pop.innerHTML=ns.length?ns.map(n=>`<div class="popItem"><b>${esc(n.b||"")}</b><span>${esc(n.t||"")}</span></div>`).join(""):`<div class="popItem"><span>No notifications yet</span></div>`;
+  });
+  document.addEventListener("click",()=>pop.classList.remove("open"));
+ }
+ if($("q")&&!$("q")._w){
+  $("q")._w=1;
+  $("q").addEventListener("keydown",e=>{
+   if(e.key!=="Enter")return;
+   const q=e.target.value.trim().toLowerCase();
+   go("products");
+   setTimeout(()=>{
+    document.querySelectorAll(".pcard").forEach(c=>{
+     const nmEl=c.querySelector('[data-k="name"]');const nm=nmEl?nmEl.value:"";
+     c.style.display=(!q||nm.toLowerCase().includes(q))?"":"none";
+    });
+   },80);
+  });
+ }
+ if($("logoutBtn")&&!$("logoutBtn")._w){$("logoutBtn")._w=1;$("logoutBtn").onclick=()=>{store.set("pe_adminUntil",0);location.reload()}}
+ if($("burger")&&!$("burger")._w){
+  $("burger")._w=1;
+  $("burger").onclick=()=>document.body.classList.toggle("menuOpen");
+  document.addEventListener("click",e=>{
+   if(!document.body.classList.contains("menuOpen"))return;
+   if(e.target.closest("#side")||e.target.closest("#burger"))return;
+   document.body.classList.remove("menuOpen");
+  });
+ }
+ if($("avaBtn")&&!$("avaBtn")._w){$("avaBtn")._w=1;$("avaBtn").onclick=()=>go("settings")}
+}
+function dayKey(ts){const d=new Date(ts||Date.now());return d.toISOString().slice(0,10)}
+function chartSvg(){
+ const pts=[];const now=new Date();
+ for(let i=29;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);pts.push({k:d.toISOString().slice(0,10),v:0,d})}
+ allOrders().forEach(o=>{const p=pts.find(p=>p.k===dayKey(o.ts));if(p)p.v+=Number(o.total)||0});
+ const W=560,H=200,L=8,R=14,T=16,B=30;
+ const max=Math.max(...pts.map(p=>p.v),1);
+ const step=pts.length>1?(W-L-R)/(pts.length-1):0;
+ const xy=i=>[L+i*step,H-B-(pts[i].v/max)*(H-T-B)];
+ const line=pts.map((p,i)=>(i?"L":"M")+xy(i)[0].toFixed(1)+" "+xy(i)[1].toFixed(1)).join(" ");
+ const area=line+` L${(W-R)} ${H-B} L${L} ${H-B} Z`;
+ const has=pts.some(p=>p.v>0);
+ const ticks=[0.25,0.5,0.75].map(t=>{const y=H-B-t*(H-T-B);const v=max*t;return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="#f3dfe9" stroke-width="1"/><text x="${L}" y="${(y-4).toFixed(1)}" font-size="9" fill="#c9aec2" font-weight="700">\u20a6${v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":Math.round(v)}</text>`}).join("");
+ const label1=pts[0].d.toLocaleDateString("en-NG",{day:"numeric",month:"short"});
+ const label2=pts[pts.length-1].d.toLocaleDateString("en-NG",{day:"numeric",month:"short"});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img">${ticks}
+  <path d="${area}" fill="url(#agr)" opacity=".35"/>
+  <defs><linearGradient id="agr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f5cc4"/><stop offset="1" stop-color="#8f5cc4" stop-opacity="0"/></linearGradient></defs>
+  <path d="${line}" fill="none" stroke="#7a1440" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  ${has?`<circle cx="${xy(pts.length-1)[0].toFixed(1)}" cy="${xy(pts.length-1)[1].toFixed(1)}" r="4.5" fill="#7a1440" stroke="#fff" stroke-width="2"/>`:""}
+  <text x="${L}" y="${H-8}" font-size="10" fill="#9a7f96" font-weight="700">${label1}</text>
+  <text x="${W-R}" y="${H-8}" font-size="10" fill="#9a7f96" font-weight="700" text-anchor="end">${label2}</text>
+ </svg>${has?"":`<div class="chartEmpty">No sales yet \u2014 your first order will light this up \ud83d\udc9c</div>`}`;
+}
+function ordThumb(o){
+ const ps=(APP.catalog.products||[]);
+ const it=(o.itemIds||[]).map(id=>ps.find(p=>String(p.id)===String(id))).find(Boolean);
+ const p=it||ps.find(x=>!x.hidden)||ps[0];
+ return p&&p.img?`<span class="thumb"><img src="${esc(p.img)}" alt="" onerror="this.style.opacity=.2"></span>`:`<span class="thumb"></span>`;
+}
 function vHome(){
- const ps=APP.catalog.products,live=ps.filter(p=>!p.hidden).length,hid=ps.length-live;
- const zones=Object.keys(APP.fees.fees).length,codes=(APP.catalog.discounts||[]).filter(d=>d.active).length;
- const orders=store.get("pe_orders",[]);
- const cust={};orders.forEach(o=>{const k=(o.name||"")+"|"+(o.phone||"");cust[k]=1});
+ const list=allOrders(),ps=APP.catalog.products,live=ps.filter(p=>!p.hidden).length;
+ const sales=list.reduce((a,o)=>a+(Number(o.total)||0),0);
+ const cust={};list.forEach(o=>{const k=(o.name||"")+"|"+(o.phone||"");cust[k]=1});
+ const today=dayKey(Date.now());
+ const tOrd=list.filter(o=>dayKey(o.ts)===today).length;
+ const tSale=list.filter(o=>dayKey(o.ts)===today).reduce((a,o)=>a+(Number(o.total)||0),0);
+ const f=new Date();const dateStr=f.toLocaleDateString("en-NG",{month:"short",day:"numeric",year:"numeric"});
+ const hero=(APP.content&&APP.content.hero&&APP.content.hero[0])||{};
+ const bimg=hero.img||"assets/flor1.jpg";
+ const bsub=(APP.content&&APP.content.join&&APP.content.join.sub)||"Luxury Within Reach \u2661";
+ const ordPill=o=>orderDone(o)?`<span class="rpill done">Delivered</span>`:`<span class="rpill proc">Processing</span>`;
+ const recent=list.slice(0,4);
+ const top=ps.filter(p=>!p.hidden).slice(0,3);
  $("view").innerHTML=`
- <div class="vhead"><h2>Good evening, boss \ud83d\udc51</h2></div>
- <p class="vhint">Everything you change here goes live on the storefront when you press Publish.</p>
- <div class="sgrid">
-  <div class="stat"><b>${live}</b><span>Live products</span></div>
-  <div class="stat"><b>${hid}</b><span>Hidden</span></div>
-  <div class="stat"><b>${zones}</b><span>Delivery zones</span></div>
-  <div class="stat"><b>${codes}</b><span>Active codes</span></div>
-  <div class="stat"><b>${orders.length}</b><span>Orders (this phone)</span></div>
-  <div class="stat"><b>${Object.keys(cust).length}</b><span>Customers</span></div>
+ <div class="dhead">
+  <div><h2>Welcome back, Admin! \ud83d\udc51</h2><p>Here's what's happening with your store today.</p></div>
+  <span class="dateChip">\ud83d\udcc5 ${esc(dateStr)}</span>
  </div>
- <div class="qrow">
-  <button onclick="go('products')">+ Add a product</button>
-  <button onclick="go('delivery')">Delivery fees</button>
-  <a href="index.html" target="_blank">View storefront \u2197</a>
-  <a href="orders.html" target="_blank">Customer orders \u2197</a>
+ <div class="dstats">
+  <div class="dstat pk"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h2l2.2 10.5h9.6L20 8H7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.6" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="19" r="1.6" stroke="currentColor" stroke-width="1.8"/></svg></span><b>${list.length}</b><span class="lbl">Total Orders</span><span class="trd ${tOrd?"":"mut"}">${tOrd?`\u2197 ${tOrd} today`:"no orders yet today"}</span></div>
+  <div class="dstat lv"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M9 9.2c.4-1.2 1.6-1.9 3-1.9 1.7 0 2.9.9 2.9 2.2 0 2.5-5.8 1.5-5.8 4 0 1.3 1.2 2.2 2.9 2.2 1.4 0 2.6-.7 3-1.9M12 5.8v1.5m0 9.4v1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>${money(sales)}</b><span class="lbl">Total Sales</span><span class="trd ${tSale?"":"mut"}">${tSale?`\u2197 ${money(tSale)} today`:"waiting on the first sale \u2728"}</span></div>
+  <div class="dstat lv"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 19c.6-3 2.6-4.5 5.2-4.5S13.6 16 14.2 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.6" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 14.7c2.6-.4 4.3 1 4.8 3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>${Object.keys(cust).length}</b><span class="lbl">Total Customers</span><span class="trd mut">everyone who ever ordered</span></div>
+  <div class="dstat pk"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 8h13l-1 12h-11l-1-12z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 10.5V7a3.2 3.2 0 0 1 6.4 0v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>${live}</b><span class="lbl">Products Live</span><span class="trd mut">${ps.length-live} hidden for the Friday drop</span></div>
  </div>
- <div class="sectT">Latest orders</div>
- ${orders.slice(0,3).map(o=>`<div class="ocard"><span><b>${esc(o.id||"")}</b> \u00b7 ${esc(o.name||"")} \u00b7 ${esc(o.date||"")}</span><b>${money(o.total)}</b></div>`).join("")||`<p class="vhint">No orders on this phone yet.</p>`}
- <div class="sectT">Friday drop</div>
- <p class="vhint">New pieces land Friday 8pm WAT \u2014 add them in Products and hide them until it's time \ud83d\udd25</p>`;
+ <div class="dgrid2">
+  <div class="panel"><div class="ph"><b><svg viewBox="0 0 24 24" fill="none"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Sales Overview</b><button class="chip" id="chRange">Last 30 days \u25be</button></div><div class="bigNum">${money(sales)}${tSale?`<em>\u2197 today</em>`:""}</div><div class="chartBox">${chartSvg()}</div></div>
+  <div class="banner"><span class="bimg" style="background-image:url('${esc(bimg)}')"></span><span class="bshade"></span><div class="btxt"><div class="bscript">Praise_El \u265b</div><div class="bsub">${esc(bsub)}</div><a class="bbtn" href="index.html" target="_blank">View Store \u2192</a></div></div>
+ </div>
+ <div class="dgrid2 rev">
+  <div class="panel"><div class="ph"><b><svg viewBox="0 0 24 24" fill="none"><path d="M6 8h12l-1.2 12H7.2L6 8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Recent Orders</b><a class="see" href="#" data-go="orders">See All \u2192</a></div>
+   ${recent.length?recent.map(o=>`<div class="rord">${ordThumb(o)}<span class="mid"><b>${esc(o.id||"")}</b><span>${esc(o.name||"\u2014")} \u00b7 ${esc(o.date||"")}</span></span>${ordPill(o)}<span class="amt">${money(o.total)}</span></div>`).join(""):`<div class="chartEmpty">No orders yet \u2014 when a customer checks out, it lands here in about a minute \ud83d\udce8</div>`}
+  </div>
+  <div class="panel"><div class="ph"><b><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2 4.2 4.6.6-3.3 3.2.8 4.6L12 13.3l-4.1 2.3.8-4.6L5.4 7.8l4.6-.6L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Top Selling Products</b><a class="see" href="#" data-go="products">See All \u2192</a></div>
+   <div class="tprod">${top.map(p=>`<figure><img src="${esc(p.img)}" alt="" onerror="this.style.opacity=.2"></figure><div class="tp">${money(p.price)}</div><div class="tr">\u2605 ${p.rate||5} (${p.rev||0} reviews)</div>`).join("")}</div>
+  </div>
+ </div>
+ <div class="dgrid2">
+  <div class="panel"><div class="ph"><b>\u26a1 Quick Actions</b></div>
+   <div class="qgrid">
+    <button class="qtile" data-go="products"><span class="qi">\u2795</span>Add<br>Product</button>
+    <button class="qtile" data-go="discounts"><span class="qi">\ud83c\udf9f</span>Create<br>Discount</button>
+    <button class="qtile" data-go="orders"><span class="qi">\ud83e\uddfe</span>Check<br>Orders</button>
+    <button class="qtile" data-go="page"><span class="qi">\ud83c\udfa8</span>Edit<br>Page</button>
+   </div></div>
+  <div class="panel" style="position:relative"><div class="statusRow"><span class="dotOn"></span><b>Store Status</b><span class="rpill done" style="margin-left:auto">Online</span></div>
+   <div class="statusTxt"><span class="okDot">\u2713</span><span>Your store is live and running smoothly! New pieces land Friday 8pm WAT \ud83d\udd25</span></div>
+   <a class="goStore" href="index.html" target="_blank">Go to Store \u2192</a><span class="bagArt">\ud83d\udecd</span></div>
+ </div>`;
+ document.querySelectorAll('[data-go]').forEach(el=>el.onclick=e=>{e.preventDefault();go(el.dataset.go)});
+ updateBadges();
 }
 
 /* ---------- PRODUCTS ---------- */
@@ -319,7 +418,7 @@ async function vOrdersLoad(){
  try{const {data}=await getJsonFile("data/orders.json");window._srvOrders=(data&&data.orders)||[];
   const seen=store.get("pe_ordSeen",{});window._srvOrders.forEach(o=>{seen[o.id]=1});store.set("pe_ordSeen",seen);
  }catch(e){window._srvOrders=window._srvOrders||[]}
- vOrdersRefreshList();
+ vOrdersRefreshList();updateBadges();
 }
 async function vOrders(){
  $("view").innerHTML=`<div class="vhead"><h2>Orders</h2><span class="chip" id="ordStat">\u2026</span></div>
