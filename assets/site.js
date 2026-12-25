@@ -328,7 +328,6 @@ function openCheckout(){
   const addr=pickup?"":LOC.addr;
   if(!name||!phone||(addr===""&&!pickup)){toast(pickup?"Fill your name and phone first \ud83d\ude4f":"Fill your name, phone and address first \ud83d\ude4f");return}
   const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
-  const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
   const oitems=cart.map(c=>c.qty+"\u00d7 "+c.name+(c.size&&c.size!=="One size"?" ("+c.size+")":"")+" \u2014 "+money(c.price*c.qty));
   orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),ts:Date.now(),total,items:cartCount(),name,phone,loc:locLabel()+(addr&&!pickup?" · "+addr:""),pay:"unpaid",src:"web"});
   save();
