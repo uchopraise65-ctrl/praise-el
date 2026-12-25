@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · PRAISE_EL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<div id="lock" class="lockWrap">
+ <div class="lockCard">
+  <div class="crown">♛</div>
+  <h1>Praise_El <span>Admin</span></h1>
+  <p id="lockHint">Enter your admin PIN</p>
+  <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+  <button id="lockBtn" class="goldBtn">Unlock</button>
+  <div id="lockErr"></div>
+ </div>
+</div>
+<div id="app" style="display:none">
+ <header class="abar">
+  <div class="abrand"><span class="acrown">♛</span><div><b>Praise_El</b><i>Admin · Luxury Within Reach</i></div></div>
+  <button id="pubBtn"><span id="pubLab">🚀 Publish</span><em id="pubCount" style="display:none">0</em></button>
+ </header>
+ <main id="view"></main>
+ <nav class="anav" id="anav">
+  <button data-view="home">🏠<span>Home</span></button>
+  <button data-view="products">📦<span>Products</span></button>
+  <button data-view="delivery">🚚<span>Delivery</span></button>
+  <button data-view="discounts">🎟<span>Codes</span></button>
+  <button data-view="orders">🧾<span>Orders</span></button>
+  <button data-view="customers">👥<span>Customers</span></button>
+  <button data-view="settings">⚙️<span>Settings</span></button>
+ </nav>
+</div>
+<div id="toast" class="atoast"></div>
+<script src="assets/admin.js"></script>
+</body>
+</html>

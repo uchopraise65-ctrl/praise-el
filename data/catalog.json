@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "cats": [
+  [
+   "Dresses",
+   "assets/dress.jpg"
+  ],
+  [
+   "Heels",
+   "assets/heels.jpg"
+  ],
+  [
+   "Bags",
+   "assets/bags.jpg"
+  ],
+  [
+   "Headwraps",
+   "assets/headwrap.jpg"
+  ],
+  [
+   "Sets",
+   "assets/lilac.jpg",
+   1
+  ],
+  [
+   "Accessories",
+   "assets/purple.jpg",
+   1
+  ]
+ ],
+ "products": [
+  {
+   "id": 1,
+   "name": "Lilac Bloom Wrap Dress",
+   "cat": "Dresses",
+   "price": 12500,
+   "old": 16000,
+   "img": "assets/dress.jpg",
+   "badge": "Hot 🔥",
+   "rate": 4.8,
+   "rev": 324,
+   "desc": "Soft lilac wrap that catches light and compliments. True to size, forgiving at the waist, made for church-to-brunch days."
+  },
+  {
+   "id": 2,
+   "name": "Plum Satin Gown",
+   "cat": "Dresses",
+   "price": 27500,
+   "old": 34000,
+   "img": "assets/purple.jpg",
+   "badge": "",
+   "rate": 4.9,
+   "rev": 278,
+   "desc": "Deep plum satin with a drape that moves like grace. The one you wear when the invitation says 'look expensive'."
+  },
+  {
+   "id": 3,
+   "name": "Lavender Mist Mini",
+   "cat": "Dresses",
+   "price": 18000,
+   "old": 22000,
+   "img": "assets/lilac.jpg",
+   "badge": "",
+   "rate": 4.7,
+   "rev": 156,
+   "desc": "Playful lilac mini with a sweetheart line. Pair with the Petal Heels and watch the room adjust."
+  },
+  {
+   "id": 4,
+   "name": "Petal Stiletto Heels",
+   "cat": "Heels",
+   "price": 9800,
+   "old": 13000,
+   "img": "assets/heels.jpg",
+   "badge": "",
+   "rate": 4.8,
+   "rev": 211,
+   "desc": "Pointed, padded, and kinder than they look. Dance-worthy soles in a shade that goes with everything."
+  },
+  {
+   "id": 5,
+   "name": "Golden Hour Handbag",
+   "cat": "Bags",
+   "price": 15000,
+   "old": 19000,
+   "img": "assets/bags.jpg",
+   "badge": "",
+   "rate": 4.9,
+   "rev": 98,
+   "desc": "Structured mini with a gold clasp. Fits phone, Bible, lipstick and small secrets."
+  },
+  {
+   "id": 6,
+   "name": "Silk Petal Headwrap",
+   "cat": "Headwraps",
+   "price": 6500,
+   "old": 8000,
+   "img": "assets/headwrap.jpg",
+   "badge": "",
+   "rate": 4.8,
+   "rev": 143,
+   "desc": "Featherweight silk-blend wrap. Tie it high, tie it low, either way it finishes the look."
+  }
+ ],
+ "discounts": []
+}

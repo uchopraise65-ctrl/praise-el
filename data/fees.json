@@ -1,0 +1,12 @@
+{
+ "v": 1,
+ "fees": {
+  "Abraka": 0,
+  "Delta>Warri": 1500,
+  "Delta>Asaba": 1000,
+  "Lagos>Ikeja": 2500,
+  "Lagos>Lekki": 3000,
+  "Edo>Benin City": 2000,
+  "Ogun>*": 2000
+ }
+}
