@@ -48,7 +48,7 @@ function locFee(){
 /* what the fee row says while the location is still being filled in */
 function feeHint(){
  if(!LOC.area)return "";
- if(LOC.area==="abraka")return LOC.mode==="delivery"&&!(LOC.addr||"").trim()?"Type your address \u261d\ufe0f":"";
+ if(LOC.area==="abraka")return !LOC.mode?"Pickup or delivery? \u261d\ufe0f":LOC.mode==="delivery"&&!(LOC.addr||"").trim()?"Type your address \u261d\ufe0f":"";
  if(!LOC.state)return "Pick a state \u261d\ufe0f";
  if(!LOC.town||(LOC.town==="__other"&&!(LOC.otown||"").trim()))return "Pick your town \u261d\ufe0f";
  if(!(LOC.addr||"").trim())return "Type your address \u261d\ufe0f";
@@ -175,9 +175,9 @@ function renderCart(){
    ${LOC.mode==="delivery"?`<div class="selRow"><input id="selAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
   `:`<div class="payNote">\u261d\ufe0f Tap where you are to continue \ud83d\udc9c</div>`}
   ${extra}
-  <div class="totRow"><span>Subtotal</span><span>${money(sub)}</span></div>
-  <div class="totRow"><span>Delivery</span><span>${feeLabel}</span></div>
-  <div class="totRow big"><span>${totalLabel}</span><span>${money(total)}</span></div>
+  <div class="totRow"><span>Subtotal</span><span id="subVal">${money(sub)}</span></div>
+  <div class="totRow"><span>Delivery</span><span id="feeVal">${feeLabel}</span></div>
+  <div class="totRow big"><span id="totLab">${totalLabel}</span><span id="totVal">${money(total)}</span></div>
   <button class="payBtn" id="checkoutBtn">${fee==null?"Checkout \u00b7 "+money(sub)+" + delivery":"Checkout \u00b7 "+money(total)}</button>`;
 }
 if(has("cartFt")){
@@ -193,7 +193,19 @@ if(has("cartFt")){
   else if(e.target.id==="selTown"){LOC.town=e.target.value;store.set("pe_loc2",LOC);renderCart()}
   else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC)}
  });
- $("cartFt").addEventListener("input",e=>{if(e.target.id==="selAddr"){LOC.addr=e.target.value;store.set("pe_loc2",LOC)}else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC)}});
+ function updateFeeRow(){
+ const sub=cart.reduce((a,c)=>a+c.price*c.qty,0);
+ const fee=locFee(),hint=feeHint();
+ const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const totalLabel=fee==null?"Total (before delivery)":"Total";
+ const total=fee==null?sub:sub+fee;
+ const fv=$("feeVal");if(fv)fv.textContent=feeLabel;
+ const sv=$("subVal");if(sv)sv.textContent=money(sub);
+ const tl=$("totLab");if(tl)tl.textContent=totalLabel;
+ const tv=$("totVal");if(tv)tv.textContent=money(total);
+ const cb=$("checkoutBtn");if(cb)cb.textContent=fee==null?"Checkout \u00b7 "+money(sub)+" + delivery":"Checkout \u00b7 "+money(total);
+}
+$("cartFt").addEventListener("input",e=>{if(e.target.id==="selAddr"){LOC.addr=e.target.value;store.set("pe_loc2",LOC);updateFeeRow()}else if(e.target.id==="selOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC);updateFeeRow()}});
 }
 if(has("cartItems")){
  $("cartItems").addEventListener("click",e=>{const b=e.target.closest("[data-ci]");if(!b)return;const i=+b.dataset.ci,op=b.dataset.op;
