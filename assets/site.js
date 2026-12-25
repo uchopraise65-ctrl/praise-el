@@ -157,7 +157,7 @@ function renderCart(){
  const stateOpts=Object.keys(NG_STATES).map(s=>`<option value="${s}" ${LOC.state===s?"selected":""}>${s}</option>`).join("");
  const townOpts=LOC.state&&NG_STATES[LOC.state]?NG_STATES[LOC.state].map(t=>`<option value="${t}" ${LOC.town===t?"selected":""}>${t}</option>`).join(""):"";
  let extra="";
- if(LOC.area==="abraka"&&LOC.mode==="pickup"){extra=`<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 Abraka, Delta State<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.</div>`}
+ if(LOC.area==="abraka"&&LOC.mode==="pickup"){extra=pickupSpotHtml()}
  if(LOC.area==="outside"){extra=`<div class="payNote">\ud83d\ude9a Outside Abraka is delivery only \u2014 we bring it to your address.</div>`}
  $("cartFt").innerHTML=`
   <div class="zoneRow">
@@ -186,7 +186,7 @@ if(has("cartFt")){
   if(a){const v=a.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;store.set("pe_loc2",LOC);renderCart();return}
   const m=e.target.closest("[data-mode]");
   if(m){LOC.mode=m.dataset.mode;store.set("pe_loc2",LOC);renderCart();return}
-  if(e.target.id==="checkoutBtn")openCheckout();
+  if(e.target.id==="checkoutBtn"){location.href="checkout.html";return}
  });
  $("cartFt").addEventListener("change",e=>{
   if(e.target.id==="selState"){LOC.state=e.target.value;LOC.town="";LOC.otown="";store.set("pe_loc2",LOC);renderCart()}
@@ -252,10 +252,7 @@ function openCheckout(){
   const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
   orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()+(addr&&!pickup?" · "+addr:"")});
   save();cart=[];save();renderCart();
-  const ship=pickup?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
-   :LOC.area==="abraka"?"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way."
-   :LOC.town==="Warri"?"<b>Warri delivery</b><br>Expect your goodies within <b>2-3 working days</b>. We will message you the moment it is on its way."
-   :`<b>Delivery to ${locTown()}${LOC.state?", "+LOC.state:""}</b><br>We will confirm your delivery day and fee on WhatsApp \ud83d\udcac`;
+  const ship=shipNoteHtml(pickup);
   $("checkoutBody").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p></div>`;
  });
 }
@@ -286,6 +283,101 @@ function renderOrdersPage(){
  $("ordersPage").innerHTML=orders.length?orders.map(o=>`<div class="srow"><div class="si"><b>${o.id}</b><span>${o.date} \u00b7 ${o.items} item(s) \u00b7 ${money(o.total)} \u00b7 Card payments at launch</span></div><span class="mini ghost">Confirming</span></div>`).join(""):`<div class="emptyBig"><div class="big">\ud83d\udedd</div><p>No orders yet. Your first one is waiting to happen \ud83d\udc9c</p><a class="seeAll" href="shop.html" style="text-decoration:none">Start shopping</a></div>`;
 }
 if(has("ordersPage"))renderOrdersPage();
+/* checkout page — the real checkout lives here, not over the home page */
+function shipNoteHtml(pickup){
+ return pickup?"<b>Pickup \u00b7 Abraka</b><br>Ready for you today. Call <b>0906 057 3248</b> when you\u2019re on your way \ud83d\udc9c"
+  :LOC.area==="abraka"?"<b>Abraka delivery</b><br>Expect your goodies within <b>24 to 48 hours</b>. We will message you the moment it is on its way."
+  :LOC.town==="Warri"?"<b>Warri delivery</b><br>Expect your goodies within <b>2-3 working days</b>. We will message you the moment it is on its way."
+  :`<b>Delivery to ${locTown()}${LOC.state?", "+LOC.state:""}</b><br>We will confirm your delivery day and fee on WhatsApp \ud83d\udcac`;
+}
+function pickupSpotHtml(){return `<div class="pickCard"><b>Pickup spot \ud83d\udccd</b> \u00b7 Abraka, Delta State<br>\ud83d\udcf8 <b>Screenshot this location</b>, then call <a href="tel:+2349060573248"><b>0906 057 3248</b></a> (the WhatsApp line) when you get there.</div>`}
+function coUpdateTotals(){
+ const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee(),hint=feeHint();
+ const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const fv=$("cFeeVal");if(fv)fv.textContent=feeLabel;
+ const tl=$("cTotLab");if(tl)tl.textContent=fee==null?"Total (before delivery)":"Total";
+ const tv=$("cTotVal");if(tv)tv.textContent=money(fee==null?sub:sub+fee);
+}
+function renderCheckoutPage(){
+ const el=$("checkoutPage");if(!el)return;
+ if(!cart.length){el.innerHTML=`<div class="emptyBig"><div class="big">\ud83d\udedd</div><p>Your cart is empty, beautiful.</p><a class="seeAll" href="shop.html" style="text-decoration:none">Start shopping</a></div>`;return}
+ const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee(),hint=feeHint();
+ const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
+ const total=fee==null?sub:sub+fee;
+ const stateOpts=Object.keys(NG_STATES).map(s=>`<option value="${s}" ${LOC.state===s?"selected":""}>${s}</option>`).join("");
+ const townOpts=LOC.state&&NG_STATES[LOC.state]?NG_STATES[LOC.state].map(t=>`<option value="${t}" ${LOC.town===t?"selected":""}>${t}</option>`).join(""):"";
+ el.innerHTML=`
+  <div class="coHead"><h3>Checkout \ud83d\udecd</h3><span>${cartCount()} item(s) \u00b7 ${money(sub)}</span></div>
+  <div class="coCard"><b>\ud83d\udccd Where are you?</b>
+   <div class="zoneRow">
+    <button class="zchip ${LOC.area==="abraka"?"on":""}" data-area="abraka">\ud83c\udfe0 Abraka</button>
+    <button class="zchip ${LOC.area==="outside"?"on":""}" data-area="outside">\ud83c\udf0d Outside Abraka</button>
+    <button class="zchip" data-area="global">\ud83c\udf10 Global</button>
+   </div>
+   ${LOC.area==="outside"?`
+    <div class="selRow"><select id="cState"><option value="">Choose your state</option>${stateOpts}</select></div>
+    <div class="selRow"><select id="cTown" ${LOC.state?"":"disabled"}><option value="">${LOC.state?"Choose town / city":"Pick a state first"}</option>${townOpts}<option value="__other" ${LOC.town==="__other"?"selected":""}>Other (I'll type it)</option></select></div>
+    ${LOC.town==="__other"?`<div class="selRow"><input id="cOtown" placeholder="Type your town or city" value="${LOC.otown||""}"></div>`:""}
+    <div class="selRow"><input id="cAddr" placeholder="Type your full delivery address" value="${LOC.addr||""}"></div>
+   `:LOC.area==="abraka"?`
+    <div class="modeRow"><button class="mchip ${LOC.mode==="pickup"?"on":""}" data-mode="pickup">\ud83c\udfeb Pickup</button><button class="mchip ${LOC.mode!=="pickup"?"on":""}" data-mode="delivery">\ud83d\ude9a Delivery</button></div>
+    ${LOC.mode==="delivery"?`<div class="selRow"><input id="cAddr" placeholder="Type your delivery address in Abraka" value="${LOC.addr||""}"></div>`:""}
+    ${LOC.mode==="pickup"?pickupSpotHtml():""}
+   `:`<div class="payNote">\u261d\ufe0f Tap where you are to continue \ud83d\udc9c</div>`}
+  </div>
+  <div class="coCard"><b>\ud83e\uddef Your details</b>
+   <div class="selRow"><input id="cName" placeholder="Full name" value="${(CINFO.name||"").replace(/"/g,"&quot;")}"></div>
+   <div class="selRow"><input id="cPhone" placeholder="Phone number (the line we call you on)" value="${(CINFO.phone||"").replace(/"/g,"&quot;")}"></div>
+  </div>
+  <div class="coCard">
+   <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
+   <div class="totRow"><span>Delivery</span><span id="cFeeVal">${feeLabel}</span></div>
+   <div class="totRow big"><span id="cTotLab">${fee==null?"Total (before delivery)":"Total"}</span><span id="cTotVal">${money(total)}</span></div>
+   ${fee==null&&LOC.area?`<div class="payNote">\ud83d\udcac We\u2019ll confirm the delivery fee for ${locTown()} on WhatsApp before payment.</div>`:""}
+   <div class="payNote">\ud83d\udcb3 Card payments (Paystack) go live at launch. For now, we confirm every order with you personally before payment \ud83d\udc9c</div>
+   <button class="payBtn" id="cPlace">Place order</button>
+  </div>`;
+}
+function placeOrderPage(){
+ if(!cart.length)return;
+ const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee();
+ if(!LOC.area){toast("Tap where you are first \ud83d\ude4f");return}
+ const pickup=LOC.area==="abraka"&&LOC.mode==="pickup";
+ if(LOC.area==="outside"&&(!LOC.state||!LOC.town||(LOC.town==="__other"&&!LOC.otown))){toast("Pick your state and town first \ud83d\ude4f");return}
+ if(!pickup&&!(LOC.addr||"").trim()){toast("Type your delivery address first \ud83d\ude4f");return}
+ const name=(CINFO.name||"").trim(),phone=(CINFO.phone||"").trim();
+ if(!name||!phone){toast("Fill your name and phone first \ud83d\ude4f");return}
+ const total=fee==null?sub:sub+fee;
+ const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:"")});
+ save();cart=[];save();renderCart();
+ const ship=shipNoteHtml(pickup);
+ $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns"><a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
+}
+let CINFO=store.get("pe_cinfo",{name:"",phone:""});
+if(has("checkoutPage")){
+ renderCheckoutPage();
+ const cp=$("checkoutPage");
+ cp.addEventListener("click",e=>{
+  const z=e.target.closest("[data-area]");
+  if(z){const v=z.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;if(v==="abraka"&&!LOC.mode)LOC.mode="";store.set("pe_loc2",LOC);renderCheckoutPage();renderCart();return}
+  const m=e.target.closest("[data-mode]");
+  if(m){LOC.mode=m.dataset.mode;store.set("pe_loc2",LOC);renderCheckoutPage();renderCart();return}
+  if(e.target.id==="cPlace")placeOrderPage();
+ });
+ cp.addEventListener("change",e=>{
+  if(e.target.id==="cState"){LOC.state=e.target.value;LOC.town="";LOC.otown="";store.set("pe_loc2",LOC);renderCheckoutPage();renderCart()}
+  else if(e.target.id==="cTown"){LOC.town=e.target.value;store.set("pe_loc2",LOC);renderCheckoutPage();renderCart()}
+ });
+ cp.addEventListener("input",e=>{
+  if(e.target.id==="cAddr"){LOC.addr=e.target.value;store.set("pe_loc2",LOC);coUpdateTotals()}
+  else if(e.target.id==="cOtown"){LOC.otown=e.target.value.trim();store.set("pe_loc2",LOC);coUpdateTotals()}
+  else if(e.target.id==="cName"){CINFO.name=e.target.value;store.set("pe_cinfo",CINFO)}
+  else if(e.target.id==="cPhone"){CINFO.phone=e.target.value;store.set("pe_cinfo",CINFO)}
+ });
+ if(has("cartItems"))$("cartItems").addEventListener("click",()=>setTimeout(coUpdateTotals,0));
+ if(has("cartFt"))$("cartFt").addEventListener("input",()=>setTimeout(coUpdateTotals,0));
+}
 /* quick view + 360 spin */
 function openQV(p){
  qvId=p.id;qvSize=null;qQty=1;$("qQty").textContent="1";

@@ -376,3 +376,16 @@ body.dark .join .jt span{color:#d8c8ea}
 .locSum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:.78rem;font-weight:800;color:var(--ink);margin-bottom:10px;text-align:center}
 body.dark .selRow select,body.dark .selRow input{background:#251a35;border-color:#3b2c4e;color:#fff}
 .addrLine{font-size:.78rem;font-weight:700;color:var(--muted);margin:-4px 0 10px;word-break:break-word}
+
+/* checkout page */
+.coWrap{max-width:680px;margin:0 auto;padding:16px 16px 130px}
+.coHead{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 12px}
+.coHead h3{font-family:'Playfair Display',serif;font-size:1.45rem;color:#4a1d5e;margin:0}
+.coHead span{font-size:.76rem;font-weight:700;color:var(--muted)}
+.coCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(95,45,134,.06)}
+.coCard>b{display:block;font-size:.84rem;color:#4a1d5e;margin-bottom:10px}
+.doneBtns{display:flex;flex-direction:column;gap:8px;margin-top:14px;align-items:center}
+.doneBtns .mini.ghost{background:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:800;font-size:.8rem;color:#5f2d86;text-decoration:none}
+body.dark .coCard{background:var(--card);border-color:#3b2c4e;box-shadow:none}
+body.dark .coHead h3,body.dark .coCard>b{color:#fff}
+body.dark .doneBtns .mini.ghost{color:#d8b8f0;border-color:#3b2c4e}
