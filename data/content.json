@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "hero": [
+  {
+   "img": "assets/flor1.jpg",
+   "pill": "Proverbs 31:25",
+   "title": "Strength and honour are her clothing;",
+   "sub": "and she shall rejoice in time to come.",
+   "cta": "Shop in Confidence",
+   "script": true
+  },
+  {
+   "img": "assets/flor2.jpg",
+   "pill": "Friday Drop 🕗",
+   "title": "Fresh Every Friday ♡",
+   "sub": "New pieces land 8pm sharp, WAT.",
+   "cta": "See the Drop"
+  },
+  {
+   "img": "assets/flor3.jpg",
+   "pill": "Bestsellers 💜",
+   "title": "Loved on Repeat ♡",
+   "sub": "The pieces Abraka keeps asking for.",
+   "cta": "Shop Bestsellers"
+  },
+  {
+   "img": "assets/flor4.jpg",
+   "pill": "Nationwide 🚚",
+   "title": "Shop Risk-Free ♡",
+   "sub": "Free delivery in Abraka · Warri ₦1,500.",
+   "cta": "Start Shopping"
+  }
+ ],
+ "perks": [
+  {
+   "icon": "truck",
+   "t": "Fast<br>Delivery",
+   "sub": "Nationwide"
+  },
+  {
+   "icon": "shield",
+   "t": "Secure<br>Payments",
+   "sub": "Paystack at launch"
+  },
+  {
+   "icon": "gift",
+   "t": "Free Gift",
+   "sub": "Orders above ₦15k"
+  },
+  {
+   "icon": "headset",
+   "t": "24/7<br>Support",
+   "sub": "We reply fast"
+  }
+ ],
+ "join": {
+  "title": "Join the Praise_El Family 💜",
+  "sub": "Get exclusive offers, style tips & more!",
+  "link": "https://chat.whatsapp.com/CdTrf2cg4HRHM43L8lnzLZ?s=cl&p=i&iam=2",
+  "btn": "Join Now"
+ },
+ "faith": {
+  "text": "“She is clothed with strength and dignity, and she laughs without fear of the future.”",
+  "verse": "Proverbs 31:25"
+ },
+ "faq": [
+  {
+   "q": "How fast is delivery? 🚚",
+   "a": "Abraka: delivery within 24-48 hours, free — or pick up from our Abraka spot. Warri: 2-3 working days, ₦1,500. Anywhere else: we confirm your delivery on WhatsApp 💜"
+  },
+  {
+   "q": "How do I pay? 💳",
+   "a": "Card payments (Paystack) go live at launch. For now we confirm every order with you personally before payment."
+  },
+  {
+   "q": "When do new pieces drop? 🕗",
+   "a": "Every Friday, 8pm sharp (WAT). The good ones go fast, so set your alarm 💜"
+  },
+  {
+   "q": "How do I reach Praise_El? 💬",
+   "a": "WhatsApp is fastest — tap “WhatsApp us” on the Contact page or at the bottom of any page. We are also on Instagram @shoppraise_el."
+  },
+  {
+   "q": "What is “See it on you”? 🔮",
+   "a": "A feature in the works: upload your photo and see the outfit on your body before you buy. First, we shop."
+  }
+ ],
+ "marq": [
+  "💜 Free delivery in Abraka",
+  "🚚 Warri delivery ₦1,500",
+  "🕒 Friday 8pm drop",
+  "💬 Order on WhatsApp",
+  "🔮 See it on you — coming soon",
+  "✝️ Faith-filled fashion"
+ ],
+ "count": {
+  "main": "🚀 Launching January",
+  "sub": "getting ready 💜"
+ },
+ "notifs": [
+  {
+   "b": "Friday Drop",
+   "t": "new pieces land Friday 8pm WAT. Set your alarm 💜"
+  },
+  {
+   "b": "Free delivery",
+   "t": "on every Abraka order. Warri is ₦1,500."
+  },
+  {
+   "b": "Coming soon:",
+   "t": "see any outfit on YOUR photo before you buy 🔮"
+  }
+ ],
+ "revNote": "Real words from real girlies 💜",
+ "footer": {
+  "tagline": "Luxury Within Reach — delivered to your door 🚚💜",
+  "note": "Preview build — payments go live at launch 🚀"
+ },
+ "socials": {
+  "ig": "https://instagram.com/shoppraise_el",
+  "tiktok": "https://www.tiktok.com/@shoppraise_el",
+  "group": "https://chat.whatsapp.com/CdTrf2cg4HRHM43L8lnzLZ?s=cl&p=i&iam=2",
+  "wa": "https://wa.me/2349060573248?text=Hi%20Praise_El%2C%20"
+ }
+}

@@ -73,6 +73,57 @@ function toast(m){if(!has("toast"))return;const t=$("toast");t.textContent=m;t.c
 function bump(el){if(!el)return;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
 const NICE_MSGS=["Nice choice! \ud83d\udc9c","You have eyes for good things \ud83d\ude18","Great taste! \ud83d\udc9c","You made the right choice \ud83d\ude18","Ooh, good eye! \ud83d\udc9c"];
 function nicePop(){if(!has("nice"))return;const n=$("nice");$("niceTxt").textContent=NICE_MSGS[Math.floor(Math.random()*NICE_MSGS.length)];n.classList.add("show");clearTimeout(n._h);n._h=setTimeout(()=>n.classList.remove("show"),3200)}
+
+/* editable page content — hero, perks, FAQ, marquee, notifications, footer, socials (admin Page tab) */
+let CONTENT=null;
+try{const x=new XMLHttpRequest();x.open("GET","data/content.json?v="+Date.now(),false);x.send(null);if(x.status===200)CONTENT=JSON.parse(x.responseText)}catch(e){}
+function escH(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+const PERK_ICONS={truck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h13v9H1zM14 11h4l3 3v3h-7"/><circle cx="6" cy="19" r="1.7"/><circle cx="17.5" cy="19" r="1.7"/></svg>',
+ shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5.5z"/><path d="M9 12l2 2 4-4"/></svg>',
+ gift:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M5 9c-1.5-3 1-5 3-4s4 4 4 4 2-3 4-4 4.5 1 3 4"/></svg>',
+ headset:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0116 0"/><rect x="2" y="13" width="4" height="6" rx="2"/><rect x="18" y="13" width="4" height="6" rx="2"/><path d="M20 19a4 4 0 01-4 3h-2"/></svg>'};
+function renderHero(){
+ if(!(CONTENT&&CONTENT.hero&&CONTENT.hero.length)||!has("heroTrack"))return;
+ const sv='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+ $("heroTrack").innerHTML=CONTENT.hero.map(s=>`<div class="slide"><div class="im"><img src="${escH(s.img)}" alt=""></div><div class="shade"></div><div class="txt"><span class="pill">${escH(s.pill)}</span><h2 class="${s.script?"script":""}">${escH(s.title)}</h2><p class="sub">${escH(s.sub)}</p><a class="cta" href="shop.html">${escH(s.cta||"Shop now")} ${sv}</a></div></div>`).join("");
+}
+function renderPerks(){
+ const w=document.querySelector(".perks");if(!(CONTENT&&CONTENT.perks&&CONTENT.perks.length)||!w)return;
+ w.innerHTML=CONTENT.perks.map(p=>`<div class="perk"><span class="ic">${PERK_ICONS[p.icon]||PERK_ICONS.truck}</span><b>${p.t}</b><span>${escH(p.sub)}</span></div>`).join("");
+}
+function renderJoin(){
+ const j=document.querySelector(".join");if(!(CONTENT&&CONTENT.join)||!j)return;
+ const b=j.querySelector(".jt b"),s=j.querySelector(".jt span"),a=j.querySelector("a.cta");
+ if(b)b.innerHTML=escH(CONTENT.join.title);if(s)s.innerHTML=escH(CONTENT.join.sub);
+ if(a){a.childNodes[0]&&(a.childNodes[0].textContent=escH(CONTENT.join.btn||"Join Now")+" ");a.href=CONTENT.join.link||a.href}
+}
+function renderFaith(){
+ const f=document.querySelector(".faith");if(!(CONTENT&&CONTENT.faith)||!f)return;
+ const x=f.querySelector(".fx"),v=f.querySelector(".fv");
+ if(x)x.textContent=CONTENT.faith.text||"";if(v)v.textContent=CONTENT.faith.verse||"";
+}
+function renderFaq(){
+ const w=document.querySelector(".faqWrap");if(!(CONTENT&&CONTENT.faq)||!w)return;
+ w.innerHTML=CONTENT.faq.map(f=>`<details class="fq"><summary>${escH(f.q)}</summary><p>${escH(f.a)}</p></details>`).join("");
+}
+function renderCount(){
+ const c=document.querySelector(".countStrip");if(!(CONTENT&&CONTENT.count)||!c)return;
+ const a=c.querySelector("span"),b=c.querySelector(".tm");
+ if(a)a.textContent=CONTENT.count.main||"";if(b)b.textContent=CONTENT.count.sub||"";
+}
+function renderNotifs(){
+ const np=$("np");if(!(CONTENT&&CONTENT.notifs)||!np)return;
+ np.innerHTML=CONTENT.notifs.map(n=>`<div class="ni"><span class="d"></span><span>${n.b?"<b>"+escH(n.b)+"</b> ":""}${escH(n.t)}</span></div>`).join("");
+}
+function renderRevNote(){if(!(CONTENT&&CONTENT.revNote))return;const n=document.querySelector(".revNote");if(n)n.textContent=CONTENT.revNote}
+function renderFooter(){
+ if(!CONTENT)return;const f=document.querySelector("footer");if(!f)return;
+ if(CONTENT.footer&&CONTENT.footer.tagline){const p=f.querySelector("p");if(p)p.textContent=CONTENT.footer.tagline}
+ if(CONTENT.footer&&CONTENT.footer.note){const n=f.querySelector(".note");if(n)n.textContent=CONTENT.footer.note}
+ const s=CONTENT.socials,row=f.querySelector(".socialRow");
+ if(s&&row)row.innerHTML=`<a href="${escH(s.ig)}" target="_blank" rel="noopener">Instagram</a> · <a href="${escH(s.tiktok)}" target="_blank" rel="noopener">TikTok</a> · <a href="${escH(s.group)}" target="_blank" rel="noopener">WhatsApp Community</a> · <a href="${escH(s.wa)}" target="_blank" rel="noopener">WhatsApp us</a>`;
+}
+renderHero();renderPerks();renderJoin();renderFaith();renderFaq();renderCount();renderNotifs();renderRevNote();renderFooter();
 /* theme */
 if(has("themeBtn")){
  if(store.get("pe_dark",false))document.body.classList.add("dark");
@@ -366,10 +417,12 @@ function placeOrderPage(){
  if(!name||!phone){toast("Fill your name and phone first \ud83d\ude4f");return}
  const disc=coPromoDisc(sub);let total=(fee==null?sub:sub+fee)-disc;
  const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
- orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,phone,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:""),promo:PROMO||null});
- save();cart=[];save();renderCart();
+ orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),ts:Date.now(),total,items:cartCount(),name,phone,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:""),promo:PROMO||null,pay:"unpaid",src:"web"});
+ save();
+ try{fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order:orders[0]})}).catch(()=>{})}catch(e){}
+ cart=[];save();renderCart();
  const ship=shipNoteHtml(pickup);
- $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns"><a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
+ $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns">${(CONTENT&&CONTENT.paystack)?`<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="${escH(CONTENT.paystack)}" target="_blank" rel="noopener">Pay now \ud83d\udcb3</a>`:""}<a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
 }
 let CINFO=store.get("pe_cinfo",{name:"",phone:""});
 if(has("checkoutPage")){
@@ -434,7 +487,7 @@ if(has("heroTrack")){
 }
 /* marquee */
 if(has("marqIn")){
- const M=["\ud83d\udc9c Free delivery in Abraka","\ud83d\ude9a Warri delivery \u20a61,500","\ud83d\udd52 Friday 8pm drop","\ud83d\udcac Order on WhatsApp","\ud83d\udd2e See it on you \u2014 coming soon","\u271d\ufe0f Faith-filled fashion"];
+ const M=(CONTENT&&CONTENT.marq&&CONTENT.marq.length)?CONTENT.marq:["\ud83d\udc9c Free delivery in Abraka","\ud83d\ude9a Warri delivery \u20a61,500","\ud83d\udd52 Friday 8pm drop","\ud83d\udcac Order on WhatsApp","\ud83d\udd2e See it on you \u2014 coming soon","\u271d\ufe0f Faith-filled fashion"];
  $("marqIn").innerHTML=(M.join("<span>\u00b7</span>")+"<span>\u00b7</span>").repeat(2);
 }
 /* reviews */
