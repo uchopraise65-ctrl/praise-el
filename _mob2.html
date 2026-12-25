@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>WA RIG</title><style>body{font-family:monospace;margin:0;display:flex;gap:8px}#side{width:480px;padding:8px;font-size:12px}button{display:block;width:100%;margin:3px 0;padding:7px;font-size:12px}#log{background:#000;color:#0f0;height:340px;overflow:auto;padding:6px;white-space:pre-wrap}iframe{width:390px;height:844px;border:2px solid #333}</style></head><body>
+<div id="side"><button onclick="seed()">1 SEED</button><button onclick="place()">2 PLACE + READ</button><div id="log">READY</div></div>
+<iframe id="f" src="checkout.html"></iframe>
+<script>
+function L(m){const l=document.getElementById("log");l.textContent=m+"\n"+l.textContent}
+document.getElementById("f").addEventListener("load",()=>L("iframe loaded"));
+function seed(){
+ try{
+  const w=frames[0],d=w.document;
+  d.defaultView.localStorage.setItem("pe_cart",JSON.stringify([{id:"1",name:"Lilac Bloom Wrap Dress",img:"assets/dress.jpg",price:12500,size:"One size",qty:1}]));
+  d.defaultView.localStorage.setItem("pe_loc2",JSON.stringify({area:"abraka",mode:"delivery",state:"",town:"",otown:"",addr:"12 Test Street, Abraka"}));
+  d.defaultView.localStorage.setItem("pe_cinfo",JSON.stringify({name:"Test Customer",phone:"08012345678"}));
+  L("seeded; reloading");
+  w.location.href="checkout.html?r="+Date.now();
+ }catch(e){L("SEED ERR "+e.message)}
+}
+function place(){
+ try{
+  const d=frames[0].document;
+  const btn=d.querySelector("#cPlace");
+  if(!btn){L("NO cPlace; main="+(d.querySelector("main")||{}).innerText?.slice(0,120));return}
+  btn.click();
+  setTimeout(()=>{
+   try{
+    const a=frames[0].document.querySelector('#checkoutPage a[href^="https://wa.me"]');
+    L("WA "+(a?decodeURIComponent(a.getAttribute("href")):"NO BUTTON; page: "+frames[0].document.querySelector("#checkoutPage").innerText.slice(0,200)));
+   }catch(e){L("R2 "+e.message)}
+  },2500);
+ }catch(e){L("R1 "+e.message)}
+}
+</script></body></html>

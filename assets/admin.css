@@ -280,3 +280,14 @@ label.lbl{font-size:12px;font-weight:800;color:var(--mut);text-transform:upperca
  body.menuOpen::after{content:"";position:fixed;inset:0;background:rgba(30,3,20,.45);z-index:65;backdrop-filter:blur(2px)}
  @keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 }
+
+/* ---------- instant order alert ---------- */
+#peAlert{position:fixed;top:0;left:0;right:0;z-index:9999;transform:translateY(-110%);transition:transform .35s ease;pointer-events:none}
+#peAlert.show{transform:translateY(0);pointer-events:auto}
+.peAlertIn{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#4a1d6e,#7d3aa8);color:#fff;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-weight:700}
+.peAlertTxt{flex:1;font-size:15px;line-height:1.3}
+.peAlertActs{display:flex;gap:8px;flex:none}
+.peAlertView{background:#f7c948;color:#3d1f5c;border:0;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:13px}
+.peAlertX{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:8px 12px;cursor:pointer;font-size:13px}
+@keyframes pePulse{0%,100%{box-shadow:0 6px 24px rgba(0,0,0,.3)}50%{box-shadow:0 6px 30px rgba(247,201,72,.55)}}
+#peAlert.show .peAlertIn{animation:pePulse 1.6s infinite}

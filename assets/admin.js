@@ -49,7 +49,7 @@ async function openApp(){
   $("pubBtn").onclick=publish;
   wireShell();go("home");pending();
   try{const j=await getJsonFile("data/orders.json");window._srvOrders=(j.data&&j.data.orders)||[]}catch(e){}
-  if(APP.view==="home")vHome();updateBadges();
+  if(APP.view==="home")vHome();updateBadges(); startOrderAlerts();
  }catch(e){$("view").innerHTML=`<div class="emptyBig">Couldn't load the store data \ud83d\ude22<br><small>${esc(e.message)}</small></div>`}
 }
 function go(v){APP.view=v;document.querySelectorAll("#anav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));render()}
@@ -657,3 +657,88 @@ function vSettings(){
  $("pinSave").onclick=()=>{const v=$("newPin").value.trim();if(v.length<4){$("pinMsg").textContent="At least 4 characters";return}store.set("pe_adminPin",pinHash(v));$("newPin").value="";$("pinMsg").textContent="PIN changed ✓";toast("PIN updated 🔒")};
 }
 gate();
+
+/* ---------- INSTANT ORDER ALERTS (any tab, sound + banner + badge) ---------- */
+let AC=null;
+function peResumeAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function peChime(){
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  const t0=AC.currentTime;
+  for(let r=0;r<3;r++){
+   [[880,0],[1174.66,0.22]].forEach(function(fa){
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.value=fa[0];
+    o.connect(g);g.connect(AC.destination);
+    const t=t0+r*0.6+fa[1];
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.25,t+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+    o.start(t);o.stop(t+0.6);
+   });
+  }
+ }catch(e){}
+}
+function peAlertStop(){
+ const b=document.getElementById("peAlert");
+ if(b&&b._t){clearInterval(b._t);b._t=null}
+ document.title="Admin \u00b7 PRAISE_EL";
+}
+function peOrderAlertBanner(o){
+ let b=document.getElementById("peAlert");
+ if(!b){
+  b=document.createElement("div");b.id="peAlert";
+  b.innerHTML='<div class="peAlertIn"><div class="peAlertTxt"></div><div class="peAlertActs"><button class="peAlertView">View order</button><button class="peAlertX" aria-label="Dismiss">\u2715</button></div></div>';
+  document.body.appendChild(b);
+  b.querySelector(".peAlertView").onclick=function(){peAlertStop();b.classList.remove("show");go("orders")};
+  b.querySelector(".peAlertX").onclick=function(){peAlertStop();b.classList.remove("show")};
+ }
+ b.querySelector(".peAlertTxt").innerHTML='\ud83d\uded2 <b>NEW ORDER!</b> '+esc(o.id||"")+' \u00b7 '+money(o.total)+' \u00b7 '+esc(o.name||"")+(o.phone?" \u00b7 "+esc(o.phone):"");
+ b.classList.add("show");
+ peAlertStop();
+ b._t=setInterval(function(){document.title=document.title==="\ud83d\uded2 NEW ORDER! \ud83d\udd14"?"Admin \u00b7 PRAISE_EL":"\ud83d\uded2 NEW ORDER! \ud83d\udd14"},900);
+ try{navigator.vibrate&&navigator.vibrate([300,120,300,120,600])}catch(e){}
+}
+async function pePollOrders(){
+ if(!APP)return;
+ let orders=null;
+ try{
+  const r=await fetch("https://raw.githubusercontent.com/"+REPO+"/main/data/orders.json?t="+Date.now(),{cache:"no-store"});
+  if(r.ok){const j=await r.json();orders=(j&&j.orders)||[]}
+ }catch(e){}
+ if(!orders){
+  try{const d=await apiGetFile("data/orders.json");orders=(d&&d.orders)||[]}catch(e){return}
+ }
+ if(!orders)return;
+ window._srvOrders=orders;
+ const alerted=store.get("pe_ordAlerted",{});
+ if(!window._pePollSeeded){
+  window._pePollSeeded=true;
+  if(!Object.keys(alerted).length){
+   orders.forEach(function(o){alerted[o.id]=1});
+   store.set("pe_ordAlerted",alerted);
+   updateBadges();
+   if(APP.view==="orders")vOrdersRefreshList();
+   return;
+  }
+ }
+ const fresh=orders.filter(function(o){return !alerted[o.id]}).sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+ if(fresh.length){
+  fresh.forEach(function(o){alerted[o.id]=1});
+  store.set("pe_ordAlerted",alerted);
+  peChime();peOrderAlertBanner(fresh[fresh.length-1]);
+  updateBadges();
+  if(APP.view==="orders"){try{await vOrdersLoad()}catch(e){vOrdersRefreshList();updateBadges()}}
+ }
+}
+function startOrderAlerts(){
+ peResumeAudio();
+ if(!window._peClickW){
+  window._peClickW=1;
+  document.addEventListener("click",peResumeAudio);
+ }
+ if(window._pePollInt)clearInterval(window._pePollInt);
+ pePollOrders();
+ window._pePollInt=setInterval(pePollOrders,20000);
+}
