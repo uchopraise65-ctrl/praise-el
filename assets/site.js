@@ -12,6 +12,16 @@ const P=[
  {id:6,name:"Silk Petal Headwrap",cat:"Headwraps",price:6500,old:8000,img:"assets/headwrap.jpg",badge:"",rate:4.8,rev:143,desc:"Featherweight silk-blend wrap. Tie it high, tie it low, either way it finishes the look."}
 ];
 const CATS=[["Dresses","assets/dress.jpg"],["Heels","assets/heels.jpg"],["Bags","assets/bags.jpg"],["Headwraps","assets/headwrap.jpg"],["Sets","assets/lilac.jpg",1],["Accessories","assets/purple.jpg",1]];
+/* live catalog, discounts + fees — edited in the admin page (admin.html); the values above are the fallback */
+let CATD=null;
+try{const x=new XMLHttpRequest();x.open("GET","data/catalog.json?v="+Date.now(),false);x.send(null);if(x.status===200)CATD=JSON.parse(x.responseText)}catch(e){}
+if(CATD&&CATD.products&&CATD.products.length){P.length=0;CATD.products.forEach(p=>P.push(p))}
+if(CATD&&CATD.cats&&CATD.cats.length){CATS.length=0;CATD.cats.forEach(c=>CATS.push(c))}
+const DISCOUNTS={};((CATD&&CATD.discounts)||[]).forEach(d=>{if(d&&d.active&&d.code)DISCOUNTS[String(d.code).toUpperCase()]=d});
+let PROMO=null;
+function coPromoDisc(sub){if(!PROMO)return 0;const d=DISCOUNTS[PROMO];if(!d)return 0;return Math.max(0,Math.round(d.kind==="pct"?sub*d.value/100:Math.min(d.value||0,sub)))}
+try{const x=new XMLHttpRequest();x.open("GET","data/fees.json?v="+Date.now(),false);x.send(null);if(x.status===200){const F=JSON.parse(x.responseText).fees||{};for(const k in F)DELIVERY_FEES[k]=F[k]}}catch(e){}
+
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart=store.get("pe_cart",[]),wish=new Set(store.get("pe_wish",[])),orders=store.get("pe_orders",[]);
 let curCat="All",curQ="",qQty=1,qvId=null,qvSize=null;
@@ -295,8 +305,12 @@ function coUpdateTotals(){
  const sub=cart.reduce((a,c)=>a+c.price*c.qty,0),fee=locFee(),hint=feeHint();
  const feeLabel=hint?hint:fee==null?"Confirmed on chat \ud83d\udcac":(fee?money(fee):"FREE");
  const fv=$("cFeeVal");if(fv)fv.textContent=feeLabel;
+ const disc=coPromoDisc(sub);
+ const dr=$("cDiscRow");if(dr)dr.style.display=disc?"":"none";
+ const dl=$("cDiscLab");if(dl)dl.textContent="Discount"+(PROMO?" \u00b7 "+PROMO:"");
+ const dv=$("cDiscVal");if(dv)dv.textContent="-"+money(disc);
  const tl=$("cTotLab");if(tl)tl.textContent=fee==null?"Total (before delivery)":"Total";
- const tv=$("cTotVal");if(tv)tv.textContent=money(fee==null?sub:sub+fee);
+ const tv=$("cTotVal");if(tv)tv.textContent=money((fee==null?sub:sub+fee)-disc);
 }
 function renderCheckoutPage(){
  const el=$("checkoutPage");if(!el)return;
@@ -333,6 +347,8 @@ function renderCheckoutPage(){
    <div class="totRow"><span>Items</span><span>${cartCount()}</span></div>
    <div class="totRow"><span>Delivery</span><span id="cFeeVal">${feeLabel}</span></div>
    <div class="totRow big"><span id="cTotLab">${fee==null?"Total (before delivery)":"Total"}</span><span id="cTotVal">${money(total)}</span></div>
+   <div class="totRow" id="cDiscRow" style="display:none"><span id="cDiscLab">Discount</span><span id="cDiscVal"></span></div>
+   <div class="promoRow"><input id="cPromo" placeholder="Discount code" value="${PROMO||""}" autocomplete="off"><button class="mini ghost" id="cPromoBtn">Apply</button></div>
    ${fee==null&&LOC.area?`<div class="payNote">\ud83d\udcac We\u2019ll confirm the delivery fee for ${locTown()} on WhatsApp before payment.</div>`:""}
    <div class="payNote">\ud83d\udcb3 Card payments (Paystack) go live at launch. For now, we confirm every order with you personally before payment \ud83d\udc9c</div>
    <button class="payBtn" id="cPlace">Place order</button>
@@ -347,9 +363,9 @@ function placeOrderPage(){
  if(!pickup&&!(LOC.addr||"").trim()){toast("Type your delivery address first \ud83d\ude4f");return}
  const name=(CINFO.name||"").trim(),phone=(CINFO.phone||"").trim();
  if(!name||!phone){toast("Fill your name and phone first \ud83d\ude4f");return}
- const total=fee==null?sub:sub+fee;
+ const disc=coPromoDisc(sub);let total=(fee==null?sub:sub+fee)-disc;
  const id="PE-"+Math.random().toString(36).slice(2,8).toUpperCase();
- orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:"")});
+ orders.unshift({id,date:new Date().toLocaleDateString("en-NG",{day:"numeric",month:"short"}),total,items:cartCount(),name,phone,loc:locLabel()+(!pickup&&LOC.addr?" \u00b7 "+LOC.addr:""),promo:PROMO||null});
  save();cart=[];save();renderCart();
  const ship=shipNoteHtml(pickup);
  $("checkoutPage").innerHTML=`<div class="done"><div class="big">\ud83c\udf89</div><h4>Order placed!</h4><p>Order <b>${id}</b> \u00b7 ${money(total)}</p><div class="ride"><div class="road"></div><div class="car">\ud83d\udefb<span class="pf">Praise_El</span><span class="pf" style="animation-delay:.9s">Praise_El</span><span class="pf" style="animation-delay:1.8s">Praise_El</span></div></div><div class="shipNote">${ship}</div><p style="margin-top:12px;font-family:'Playfair Display',serif;font-style:italic;color:#5f2d86;font-size:.95rem">Thank you for trusting Praise_El, with love \ud83d\udc9c</p><div class="doneBtns"><a class="payBtn" style="text-decoration:none;display:block;text-align:center" href="shop.html">Keep shopping</a><a class="mini ghost" style="text-decoration:none" href="orders.html">View my orders</a></div></div>`;
@@ -363,6 +379,7 @@ if(has("checkoutPage")){
   if(z){const v=z.dataset.area;if(v==="global"){toast("Global delivery is coming soon \ud83d\udcab");return}LOC.area=v;if(v==="abraka"&&!LOC.mode)LOC.mode="";store.set("pe_loc2",LOC);renderCheckoutPage();renderCart();return}
   const m=e.target.closest("[data-mode]");
   if(m){LOC.mode=m.dataset.mode;store.set("pe_loc2",LOC);renderCheckoutPage();renderCart();return}
+  if(e.target.id==="cPromoBtn"){const v=$("cPromo").value.trim().toUpperCase();if(!v){toast("Type a code first \ud83d\udc9c");return}if(!DISCOUNTS[v]){toast("That code isn\u2019t live yet \ud83d\udc9c");return}PROMO=v;coUpdateTotals();toast("Code "+v+" applied \ud83c\udf89");return}
   if(e.target.id==="cPlace")placeOrderPage();
  });
  cp.addEventListener("change",e=>{

@@ -389,3 +389,8 @@ body.dark .selRow select,body.dark .selRow input{background:#251a35;border-color
 body.dark .coCard{background:var(--card);border-color:#3b2c4e;box-shadow:none}
 body.dark .coHead h3,body.dark .coCard>b{color:#fff}
 body.dark .doneBtns .mini.ghost{color:#d8b8f0;border-color:#3b2c4e}
+
+/* discount code row on checkout */
+.promoRow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.promoRow input{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;font-size:.84rem;outline:none;text-transform:uppercase}
+body.dark .promoRow input{background:#251a35;border-color:#3b2c4e;color:#fff}
