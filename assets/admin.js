@@ -67,6 +67,19 @@ function pending(){
 
 /* ---------- GitHub publish ---------- */
 function tok(){return store.get("pe_gh_token","")}
+function pinForApi(){return store.get("pe_adminPin","")}
+async function apiPublish(payload){
+ const r=await fetch("/api/publish",{method:"POST",headers:{"Content-Type":"application/json","x-pe-pin":pinForApi()},body:JSON.stringify(payload)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.ok)throw new Error(j.error||("HTTP "+r.status));
+ return j;
+}
+async function apiGetFile(path){
+ const r=await fetch("/api/publish?file="+encodeURIComponent(path),{headers:{"x-pe-pin":pinForApi()}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.ok)throw new Error(j.error||("HTTP "+r.status));
+ return j.data;
+}
 function stamp(){const d=new Date();return d.toLocaleString("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
 function b64(s){const u=new TextEncoder().encode(s);let b="";u.forEach(x=>b+=String.fromCharCode(x));return btoa(b)}
 async function gh(path,opts){
@@ -83,15 +96,16 @@ async function putFile(path,text,msg,rawB64){
 }
 async function publish(){
  const n=(JSON.stringify(APP.catalog)!==JSON.stringify(APP.base.catalog)?1:0)+(JSON.stringify(APP.fees)!==JSON.stringify(APP.base.fees)?1:0)+(JSON.stringify(APP.content||{})!==JSON.stringify(APP.base.content||{})?1:0);
- if(!n){toast("Nothing to publish yet \ud83d\udc9c");return}
- if(!tok()){go("settings");setTimeout(()=>$("setTok")&&$("setTok").focus(),50);toast("Connect GitHub in Settings first \ud83d\udc9c");return}
+ if(!n){toast("Nothing to publish yet 💜");return}
  $("pubLab").textContent="Publishing…";$("pubBtn").disabled=true;
  try{
-  if(JSON.stringify(APP.catalog)!==JSON.stringify(APP.base.catalog))await putFile("data/catalog.json",JSON.stringify(APP.catalog,null,1),"Admin: products & discounts \u00b7 "+stamp());
-  if(JSON.stringify(APP.fees)!==JSON.stringify(APP.base.fees))await putFile("data/fees.json",JSON.stringify(APP.fees,null,1),"Admin: delivery fees \u00b7 "+stamp());
-  if(JSON.stringify(APP.content||{})!==JSON.stringify(APP.base.content||{}))await putFile("data/content.json",JSON.stringify(APP.content,null,1),"Admin: page content \u00b7 "+stamp());
+  const files={};
+  if(JSON.stringify(APP.catalog)!==JSON.stringify(APP.base.catalog))files["data/catalog.json"]=JSON.stringify(APP.catalog,null,1);
+  if(JSON.stringify(APP.fees)!==JSON.stringify(APP.base.fees))files["data/fees.json"]=JSON.stringify(APP.fees,null,1);
+  if(JSON.stringify(APP.content||{})!==JSON.stringify(APP.base.content||{}))files["data/content.json"]=JSON.stringify(APP.content,null,1);
+  await apiPublish({files,message:"Admin publish"});
   APP.base=JSON.parse(JSON.stringify({catalog:APP.catalog,fees:APP.fees,content:APP.content}));pending();
-  toast("Live \ud83d\ude80 every customer sees it in about a minute");
+  toast("Live 🚀 every customer sees it in about a minute");
  }catch(e){toast("Couldn't publish: "+e.message)}
  $("pubBtn").disabled=false;pending();
 }
@@ -100,10 +114,9 @@ async function publish(){
 function resizeImg(file,maxw,q){return new Promise((res,rej)=>{
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,maxw/im.width);const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",q||0.82))};im.onerror=()=>rej(new Error("that file isn't an image"));im.src=r.result};r.onerror=()=>rej(new Error("couldn't read the file"));r.readAsDataURL(file)})}
 async function uploadAsset(file){
- if(!tok())throw new Error("Connect GitHub in Settings first \ud83d\udc9c");
  const url=await resizeImg(file,900,0.82);
  const name="up-"+Date.now().toString(36)+".jpg";
- await putFile("assets/"+name,"","Admin: photo "+name,url.split(",")[1]);
+ await apiPublish({assets:[{name,b64:url.split(",")[1]}],message:"Admin: photo "+name});
  return "assets/"+name;
 }
 
@@ -267,13 +280,11 @@ function vNotifs(){
  updateBadges();
 }
 async function pushContentOnly(){
- if(!tok()){toast("Connect GitHub in Settings first 💜");go("settings");return false}
  try{
-  await putFile("data/content.json",JSON.stringify(APP.content,null,1),"Admin: notifications · "+stamp());
+  await apiPublish({files:{"data/content.json":JSON.stringify(APP.content,null,1)},message:"Admin: notifications"});
   APP.base.content=JSON.parse(JSON.stringify(APP.content));pending();return true;
  }catch(e){toast("Couldn't send: "+e.message);return false}
 }
-
 /* ---------- PRODUCTS ---------- */
 function nextId(){return (APP.catalog.products.reduce((a,p)=>Math.max(a,Number(p.id)||0),0)+1)}
 function vProducts(){
@@ -430,10 +441,8 @@ function renderCodes(){
 
 /* ---------- ORDERS (live inbox) ---------- */
 async function getJsonFile(path){
- const j=await gh(`/repos/${REPO}/contents/${path}?ref=${BR}`);
- const bin=atob(j.content.replace(/\s/g,""));
- const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
- return {data:JSON.parse(new TextDecoder().decode(bytes)),sha:j.sha};
+ const data=await apiGetFile(path);
+ return {data,sha:null};
 }
 
 /* ---------- demo (pre-launch sample data; delete this block before launch) ---------- */
@@ -463,11 +472,7 @@ function orderDone(o){const d=store.get("pe_orderDone",{});return o.done||!!d[o.
 async function markFulfilled(id){
  const o=allOrders().find(x=>x.id===id);if(!o)return;
  if(o.done||o.src==="web"){
-  try{const {data,sha}=await getJsonFile("data/orders.json");const list=(data&&data.orders)||[];
-   const it=list.find(x=>x.id===id);if(it)it.done=true;
-   const body={message:"Order "+id+" fulfilled \u00b7 "+stamp(),branch:BR,content:b64(JSON.stringify({v:1,orders:list},null,1))};if(sha)body.sha=sha;
-   await gh(`/repos/${REPO}/contents/data/orders.json`,{method:"PUT",body:JSON.stringify(body)});
-  }catch(e){toast("Couldn't save: "+e.message);return}
+  try{await apiPublish({ordersDone:[id],message:"Order "+id+" fulfilled"})}catch(e){toast("Couldn't save: "+e.message);return}
  }else{const d=store.get("pe_orderDone",{});d[id]=true;store.set("pe_orderDone",d)}
  vOrdersRefreshList();
 }
@@ -643,21 +648,12 @@ function vPage(){
 function vSettings(){
  $("view").innerHTML=`
  <div class="vhead"><h2>Settings</h2></div>
- <div class="setCard"><h3>\ud83d\udd11 Connect GitHub (publishing)</h3>
-  <p>Publishing saves your edits to the store's files and Vercel puts them live in about a minute. Paste your GitHub token once \u2014 it stays on this phone only and is never added to the site.</p>
-  <input class="f" id="setTok" type="password" placeholder="GitHub token" value="${esc(tok())}">
-  <div class="row2"><button class="goldBtn sm" id="tokSave">Save token</button><button class="mini ghost" id="tokTest">Test connection</button></div>
-  <div class="okTxt" id="tokMsg"></div></div>
- <div class="setCard"><h3>\ud83d\udd10 Admin PIN</h3><p>The PIN that unlocks this page on this phone.</p>
+ <div class="setCard"><h3>🚀 Publishing</h3><p>Publishing is built in — no token needed. Edit anything, tap Publish, and it's live in about a minute. 💜</p></div>
+ <div class="setCard"><h3>🔒 Admin PIN</h3><p>The PIN that unlocks this page on this phone.</p>
   <input class="f" id="newPin" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)">
   <button class="goldBtn sm" id="pinSave">Change PIN</button><div class="okTxt" id="pinMsg"></div></div>
- <div class="setCard"><h3>\ud83d\udc9c The store</h3><p>praise-el-store.vercel.app \u00b7 edited files: data/catalog.json (products + codes) and data/fees.json (delivery fees).</p>
+ <div class="setCard"><h3>💜 The store</h3><p>praise-el-store.vercel.app · edited files: data/catalog.json (products + codes) and data/fees.json (delivery fees).</p>
   <div class="row2"><a class="mini ghost" style="text-decoration:none" href="index.html" target="_blank">Open storefront</a><a class="mini ghost" style="text-decoration:none" href="shop.html" target="_blank">Open shop</a></div></div>`;
- $("tokSave").onclick=()=>{const v=$("setTok").value.trim();if(!v){$("tokMsg").textContent="Paste the token first";return}store.set("pe_gh_token",v);$("tokMsg").textContent="Token saved on this phone \u2713";toast("GitHub connected \ud83d\udc9c")};
- $("tokTest").onclick=async()=>{
-  $("tokMsg").textContent="Testing\u2026";
-  try{await gh(`/repos/${REPO}`);$("tokMsg").textContent="Connected \u2713 can publish \u2713"}
-  catch(e){$("tokMsg").textContent="\u2715 "+e.message}};
- $("pinSave").onclick=()=>{const v=$("newPin").value.trim();if(v.length<4){$("pinMsg").textContent="At least 4 characters";return}store.set("pe_adminPin",pinHash(v));$("newPin").value="";$("pinMsg").textContent="PIN changed \u2713";toast("PIN updated \ud83d\udd10")};
+ $("pinSave").onclick=()=>{const v=$("newPin").value.trim();if(v.length<4){$("pinMsg").textContent="At least 4 characters";return}store.set("pe_adminPin",pinHash(v));$("newPin").value="";$("pinMsg").textContent="PIN changed ✓";toast("PIN updated 🔒")};
 }
 gate();
